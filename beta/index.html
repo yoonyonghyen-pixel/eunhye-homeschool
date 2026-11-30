@@ -111,7 +111,7 @@ h2.sec{font-family:var(--serif);font-weight:600;font-size:clamp(30px,4.2vw,46px)
 .btn.gold{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
 .btn.gold:hover{background:#923914;border-color:#923914}
 .btn.sm{padding:6px 10px;font-size:12px;border-radius:8px}
-input[type=text],input[type=date],input[type=time],input[type=number],input[type=month],input[type=password],select,textarea{background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:10px 12px;width:100%;outline:none}
+input[type=text],input[type=url],input[type=date],input[type=time],input[type=number],input[type=month],input[type=password],select,textarea{background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:10px 12px;width:100%;outline:none}
 input:focus,select:focus,textarea:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
 label.f{display:block;font-size:12px;color:var(--mute);margin-bottom:6px;font-weight:600}
 .tag{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--sub);border:1px solid var(--line);border-radius:999px;padding:2px 10px;background:var(--paper)}
@@ -192,6 +192,26 @@ svg text{font-family:var(--sans)}
 .ph .cap b{color:#FFFCF5;font-weight:700}
 .ph .cap .muted{color:rgba(255,252,245,.82)}
 .month-h{font-family:var(--serif);font-size:22px;margin:26px 0 12px;font-weight:600;letter-spacing:-.03em}
+/* R13 사진첩 앨범 4개 · 유튜브 영상 */
+.alb-tabs{margin:0 0 16px}
+.alb-tabs[hidden],#addVideoBtn[hidden],#albUpBtn[hidden]{display:none!important}
+.alb-tabs .alb-n{font-weight:500;opacity:.7;margin-left:2px}
+.alb-note{font-size:14px;color:var(--sub);margin:-4px 0 16px}
+.alb-tag{display:inline-block;font-size:11px;font-weight:700;padding:1px 7px;border-radius:999px;background:rgba(255,252,245,.22);margin-left:4px}
+.ph.vd{cursor:pointer;background:#1E2A22}
+.ph.vd img{opacity:.92}
+.vd-play{position:absolute;left:50%;top:42%;width:56px;height:56px;margin:-28px 0 0 -28px;border-radius:50%;background:rgba(255,252,245,.92);box-shadow:0 8px 20px -8px rgba(20,28,22,.6)}
+.vd-play::after{content:"";position:absolute;left:22px;top:17px;border-left:18px solid var(--accent);border-top:11px solid transparent;border-bottom:11px solid transparent}
+.vd-frame{position:relative;width:100%;aspect-ratio:16/9;border-radius:10px;overflow:hidden;background:#1E2A22}
+.vd-frame iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.vd-err{color:#A9441A;font-size:13px;min-height:1em;margin:-2px 0 8px}
+.vd-row{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+@media (max-width:560px){.vd-row{grid-template-columns:1fr 1fr}.vd-row > div:last-child{grid-column:1 / -1}}
+.vd-move{display:inline-flex;gap:6px;align-items:center}
+.vd-top{display:flex;gap:10px;align-items:center;margin-bottom:10px}
+.vd-top .vd-t{flex:1;min-width:0;overflow-wrap:anywhere}
+.vd-hint{font-size:12px;color:var(--mute);margin:8px 0 0}
+.vd-frame{overflow:visible}.vd-frame iframe{border-radius:10px}.vd-frame:focus-within{box-shadow:0 0 0 3px var(--paper),0 0 0 6px var(--accent)}
 
 /* 라이트박스·모달 */
 .modal{position:fixed;inset:0;background:rgba(30,42,34,.55);backdrop-filter:blur(3px);z-index:50;display:none;align-items:center;justify-content:center;padding:24px}
@@ -1032,12 +1052,14 @@ body.guest #nav a.guest-only,body.guest #bnav a.guest-only{display:inline-block}
   <section class="page" id="page-album">
     <span class="eyebrow">사진첩</span>
     <h2 class="sec">한 장 한 장이 아이의 역사</h2>
-    <p class="sec-lead">할 일 체크로 올린 사진과 자유롭게 올린 사진이 모두 이곳에 모여요. 사진은 회원 전용 보관함에 비공개로 저장돼요.</p>
+    <p class="sec-lead">사진첩에 올린 사진과 영상이 앨범 네 개(나·가족·여행·발표)에 모여요. 할 일을 확인한 사진은 ‘오늘 한 일’과 성장 기록에서 볼 수 있어요. 사진은 회원 전용 보관함에 비공개로 저장돼요.</p>
+    <div class="rp-seg alb-tabs" id="albTabs" role="group" aria-label="앨범 고르기" hidden></div>
+    <p class="alb-note" id="albNote"></p>
     <div class="album-tools">
       <div><label class="f" for="fKid">아이</label><select id="fKid"></select></div>
-      <div><label class="f" for="fArea">영역</label><select id="fArea"></select></div>
       <div><label class="f" for="fMonth">월</label><input type="month" id="fMonth"></div>
-      <label class="btn gold re-up" style="display:inline-block">사진 여러 장 올리기<input type="file" accept="image/*" multiple id="freeUpload" aria-label="사진 여러 장 올리기"></label>
+      <label class="btn gold re-up" id="albUpBtn" style="display:inline-block">사진 올리기<input type="file" accept="image/*" multiple id="freeUpload" aria-label="사진첩에 사진 올리기(여러 장)"></label>
+      <button type="button" class="btn" id="addVideoBtn" hidden data-on="addVideo" data-a="[]">영상 링크 넣기</button>
     </div>
     <div id="bulkHostAlbum"></div>
     <div id="albumBody"></div>
@@ -1187,15 +1209,15 @@ function exitDemo(toSignup){ location.href = location.pathname + (toSignup ? '#s
 
 function demoBackend(role){
   const clone = o => o == null ? o : JSON.parse(JSON.stringify(o));
-  let dbv = null; const D = () => dbv || (dbv = demoSeed(role), demoOldSrv || dbv.profiles.forEach(p => { if (!('held_at' in p)) p.held_at = null; }), demoNoR12 && dbv.profiles.forEach(p => { if (p.role !== 'admin') p.role = 'member'; }), dbv);   // 기본 할 일 목록이 준비된 뒤에 만들어요 · 보류 칸(held_at)은 r10 서버 흉내
-  const keyOf = { profiles:'id', family_state:'owner', photos:'id', notices:'id', settings:'key' };
+  let dbv = null; const D = () => dbv || (dbv = demoSeed(role), demoOldSrv || dbv.profiles.forEach(p => { if (!('held_at' in p)) p.held_at = null; }), demoNoR12 && dbv.profiles.forEach(p => { if (p.role !== 'admin') p.role = 'member'; }), demoNoR13 && (dbv.photos.forEach(p => delete p.album), delete dbv.videos), dbv);   // 기본 할 일 목록이 준비된 뒤에 만들어요 · 보류 칸(held_at)은 r10 서버 흉내
+  const keyOf = { profiles:'id', family_state:'owner', photos:'id', notices:'id', settings:'key', videos:'id' };
   // R12: 서버 읽기 규칙 흉내 — 교사는 자기 것 + 승인된 '학습자' 가정만 · 교사 기록 표는 학습자 본인·교사·관리자만
   const learnerIds = () => new Set(D().profiles.filter(p => p.role === 'learner' && p.status === 'approved').map(p => p.id));
   const meIdD = role === 'admin' ? 'demo-admin' : 'demo-me';
   const canTeachD = id => (role === 'teacher' || role === 'admin') && learnerIds().has(id);
   const visible = (t, r) => role === 'admin' ? true
     : t === 'profiles' ? r.id === meIdD   // R12.1: 교사도 profiles 는 자기 줄만 (학습자 목록은 teacher_learners 함수)
-    : t === 'family_state' || t === 'photos' ? r.owner === meIdD || canTeachD(r.owner)
+    : t === 'family_state' || t === 'photos' || t === 'videos' ? r.owner === meIdD || canTeachD(r.owner)
     : t === 'teacher_marks' || t === 'teacher_notes' ? r.learner === meIdD || canTeachD(r.learner) : true;
   let tSeq = 100;
   const blobURL = new Map();
@@ -1206,7 +1228,7 @@ function demoBackend(role){
   const wait = v => new Promise(r => setTimeout(() => r(v), 60));
   class Q {
     constructor(t){ this.t = t; this.op = 'select'; this.f = []; this.ord = null; this.lim = null; this.one = null; this.count = false; this.head = false; this.val = null; }
-    select(cols, opt){ if (this.op === 'select' && opt) { this.count = !!opt.count; this.head = !!opt.head; } return this; }
+    select(cols, opt){ this.cols = String(cols || ''); if (this.op === 'select' && opt) { this.count = !!opt.count; this.head = !!opt.head; } return this; }
     eq(k, v){ this.f.push([k, v]); return this; }
     order(k, o){ this.ord = [k, !o || o.ascending !== false]; return this; }
     limit(n){ this.lim = n; return this; }
@@ -1221,6 +1243,9 @@ function demoBackend(role){
       // 알림 메일 표가 아직 없는 서버 흉내 (?demo=admin&notify=none) — 실제 서버의 "relation does not exist"와 같은 모양
       if (this.t === 'notify_log' && !D().notify_log) return { data:null, error:{ code:'42P01', message:'relation "public.notify_log" does not exist' } };
       if (demoNoR12 && /^teacher_/.test(this.t)) return { data:null, error:{ code:'42P01', message:`relation "public.${this.t}" does not exist` } };   // R12.1: r12 SQL 전 서버 흉내
+      // R13: r13_album.sql 전 서버 흉내 (videos 표 없음 · photos.album 칸 없음)
+      if (demoNoR13 && this.t === 'videos') return { data:null, error:{ code:'42P01', message:'relation "public.videos" does not exist' } };
+      if (demoNoR13 && this.t === 'photos' && (/album/.test(this.cols || '') || [].concat(this.val || []).some(v => v && typeof v === 'object' && 'album' in v))) return { data:null, error:{ code:'42703', message:'column photos.album does not exist' } };
       const rows = D()[this.t] = D()[this.t] || [], key = keyOf[this.t] || 'id';
       const hit = r => this.f.every(([k, v]) => r[k] === v);
       if (this.op === 'insert' || this.op === 'upsert') {
@@ -1246,6 +1271,8 @@ function demoBackend(role){
   const demoOldSrv = new URLSearchParams(location.search).get('srv') === 'r9';
   // R12.1 검사용: ?demo=admin&srv=r11 → 등급 4종(r12_roles.sql)을 아직 적용하지 않은 서버 흉내 (teacher_* 표·teacher_learners 없음 · 등급은 member·admin 만)
   const demoNoR12 = ['r9', 'r11'].includes(new URLSearchParams(location.search).get('srv'));
+  // R13 검사용: ?srv=r12 (또는 r11·r9) → 앨범·영상(r13_album.sql)을 아직 적용하지 않은 서버 흉내
+  const demoNoR13 = ['r9', 'r11', 'r12'].includes(new URLSearchParams(location.search).get('srv'));
   const meId = role === 'admin' ? 'demo-admin' : 'demo-me', session = { user:{ id: meId, email: 'demo@example.com' } };
   const authCbs = [];
   return {
@@ -1331,8 +1358,16 @@ function demoSeed(role){
         st.points[k.id] = (st.points[k.id] || 0) + done + (done === ts.length && ts.length ? 2 : 0);
       });
     }
-    if (opts.photos) { photos.push({ id:`demo-${owner}-free1`, owner, path:'demo/free/leaf/free1.svg', date:F(day(-2)), kid:kids[0].id, task:null, caption:'산책길에 주운 단풍잎', at:day(-2).getTime() + 9 });
-      photos.push({ id:`demo-${owner}-free2`, owner, path:'demo/free/bird/free2.svg', date:F(day(-4)), kid:kids[kids.length-1].id, task:null, caption:'창밖에 온 새', at:day(-4).getTime() + 9 }); }
+    const videos = [];
+    if (opts.photos) { photos.push({ id:`demo-${owner}-free1`, owner, path:'demo/free/leaf/free1.svg', date:F(day(-2)), kid:kids[0].id, task:null, album:'me', caption:'산책길에 주운 단풍잎', at:day(-2).getTime() + 9 });
+      // R13: 앨범을 정하기 전에 올린 옛 사진(앨범 미정) 1장 + 앨범마다 1장
+      photos.push({ id:`demo-${owner}-free2`, owner, path:'demo/free/bird/free2.svg', date:F(day(-4)), kid:kids[kids.length-1].id, task:null, caption:'창밖에 온 새', at:day(-4).getTime() + 9 });
+      photos.push({ id:`demo-${owner}-fam1`, owner, path:'demo/album/family/fam1.svg', date:F(day(-3)), kid:kids[0].id, task:null, album:'family', caption:'할머니 댁에서 다 함께', at:day(-3).getTime() + 9 });
+      photos.push({ id:`demo-${owner}-trip1`, owner, path:'demo/album/trip/trip1.svg', date:F(day(-9)), kid:kids[kids.length-1].id, task:null, album:'trip', caption:'수목원 나들이', at:day(-9).getTime() + 9 });
+      photos.push({ id:`demo-${owner}-talk1`, owner, path:'demo/album/talk/talk1.svg', date:F(day(-5)), kid:kids[0].id, task:null, album:'talk', caption:'봄 발표회 무대', at:day(-5).getTime() + 9 });
+      // 체험용 예시 영상: 실제로 공개된 유튜브 첫 영상(「Me at the zoo」, id jNQXAC9IVRw · 2026-11-30 공개 확인)을 누르면 재생돼요
+      videos.push({ id:`v-${owner}-1`, owner, album:'talk', kid:kids[0].id, date:F(day(-5)), title:'체험용 예시 영상 · 발표회', youtube_id:'jNQXAC9IVRw', created_at: day(-5).toISOString() });
+      videos.push({ id:`v-${owner}-2`, owner, album:'trip', kid:kids[kids.length-1].id, date:F(day(-9)), title:'체험용 예시 영상 · 나들이', youtube_id:'jNQXAC9IVRw', created_at: day(-9).toISOString() }); }
     kids.forEach((k, i) => st.points[k.id] = [42, 27][i] || 15);   // 보기 좋은 숫자로 (보상 교환을 눌러 볼 수 있게)
     st.spent[kids[0].id] = 8;
     const all = 'all', k2 = (kids[1] || kids[0]).id;
@@ -1351,7 +1386,7 @@ function demoSeed(role){
     st.rewards = [{ id:'r1', name:'주말 가족 영화', cost:20 }, { id:'r2', name:'좋아하는 간식', cost:8 }, { id:'r3', name:'숲속 캠핑 하루', cost:60 }];
     // 체험용 부모 PIN = 1234 (체험 띠에 안내). 실제 회원처럼 숫자 대신 salt+PIN의 SHA-256만 저장해요.
     st.parentPin = { salt:'eh-demo-salt-0001', hash:'aee000d14c71a5b7c6590c08eb81127223a607b0eef527ef8140e9a501b65e30' };
-    return { state: st, photos };
+    return { state: st, photos, videos };
   }
   const meId = role === 'admin' ? 'demo-admin' : 'demo-me';
   const mine = family(meId, [{ id:'k1', name:'하늘', color:'#C0662E' }, { id:'k2', name:'바다', color:'#4F7FA0' }], { photos:true });
@@ -1386,6 +1421,7 @@ function demoSeed(role){
     profiles,
     family_state: [{ owner:meId, state:mine.state, updated_at: hrs(2) }].concat(staff ? [{ owner:'demo-f2', state:other.state, updated_at: hrs(20) }, { owner:'demo-f5', state:baramState, updated_at: iso(-11) }, { owner:'demo-f4', state:blankState(), updated_at: iso(-30) }, { owner:'demo-f8', state:family('demo-f8', [{ id:'k5', name:'해', color:'#C0662E' }], { photos:false, days:3 }).state, updated_at: iso(-2) }] : []),
     photos: mine.photos.concat(staff ? other.photos : []),
+    videos: mine.videos.concat(staff ? other.videos : []),   // R13
     // R12 교사 기록 (체험 학습자 화면에서 보이도록 오늘 멘트 1개·열매 1개)
     teacher_marks: role === 'learner' ? [{ id:1, learner:meId, kid:'k1', day:F(today), task:mine.state.tasks.find(t => t.on).id, kind:'fruit', teacher:'demo-t1' }, { id:2, learner:meId, kid:'k1', day:F(today), task:mine.state.tasks.find(t => t.on).id, kind:'check', teacher:'demo-t1' }] : [],
     teacher_notes: role === 'learner' ? [{ id:1, learner:meId, kid:'k1', day:F(today), body:'하늘아, 오늘 큐티 정리가 정말 꼼꼼했어요. 내일도 기대할게요!', teacher:'demo-t1', created_at: hrs(1) }] : [],
@@ -1394,13 +1430,18 @@ function demoSeed(role){
     settings: []
   };
 }
+/* R13 체험용 영상 미리보기: 바깥 사이트(유튜브 썸네일)를 부르지 않고 코드로 그린 카드 */
+function demoVideoThumb(id){
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 360"><rect width="480" height="360" fill="#DCE6CF"/><rect x="40" y="40" width="400" height="230" rx="14" fill="#4F6E4F" opacity=".85"/><path d="M90 250 C150 170 210 210 260 160 C300 120 350 150 400 110 V270 H90Z" fill="#9DB38A"/><circle cx="380" cy="80" r="22" fill="#FFFCF5" opacity=".7"/><text x="240" y="318" text-anchor="middle" font-family="sans-serif" font-size="20" fill="#4F6E4F">체험용 예시 영상</text></svg>`;
+  return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+}
 /* 체험용 사진: 사람 얼굴 없이 코드로 그린 그림 카드 */
 function demoPhotoURL(path){
   const [, area, task] = path.split('/');
   const pal = { spirit:['#EFE6D2','#A9441A'], char:['#F1E3D6','#8A5A3C'], intel:['#E4E9DF','#4F6E4F'], body:['#E6EEE3','#5E8F5A'], rel:['#F3E4E0','#B5654A'], art:['#ECE4EE','#7B5C8E'], nature:['#DCE6CF','#4F6E4F'], free:['#E9EFE2','#5E7F59'] };
   const [bg, fg] = pal[area] || pal.free;
   const names = Object.fromEntries(DEFAULT_TASKS.map(t => [t.id, t.name]));
-  const label = area === 'free' ? '자유 사진' : (names[task] || '');
+  const label = area === 'free' ? '자유 사진' : area === 'album' ? '앨범 사진 · ' + (ALBUMS[task] || '') : (names[task] || '');
   let art = '';
   if (area === 'intel' || area === 'spirit' || area === 'char' || area === 'rel') // 펼친 공책
     art = `<rect x="70" y="80" width="130" height="170" rx="6" fill="#FFFCF5" stroke="${fg}" stroke-opacity=".35"/><rect x="200" y="80" width="130" height="170" rx="6" fill="#FFFCF5" stroke="${fg}" stroke-opacity=".35"/>${[0,1,2,3,4,5,6].map(i => `<line x1="86" x2="${180 - (i%3)*18}" y1="${110+i*20}" y2="${110+i*20}" stroke="${fg}" stroke-opacity=".45" stroke-width="3" stroke-linecap="round"/><line x1="216" x2="${312 - (i%2)*26}" y1="${110+i*20}" y2="${110+i*20}" stroke="${fg}" stroke-opacity=".3" stroke-width="3" stroke-linecap="round"/>`).join('')}`;
@@ -1525,17 +1566,35 @@ async function loadPhotoRows(){
   photoRows = (data || []).map(cleanPhotoRow).filter(Boolean);   // R12.1: 모양이 이상한 줄은 빼요
 }
 // quiet: 여러 장 올리기에서는 토스트를 한 번에 묶어서 보여 줘요 · onStage('save'): 진행 표시용
-async function putPhoto({ id, blob, date, kid, task, caption, quiet = false, onStage = null }){
+async function putPhoto({ id, blob, date, kid, task, caption, album = null, quiet = false, onStage = null }){
   const path = `${me.id}/${id}.jpg`;
   const up = await sb.storage.from('photos').upload(path, blob, { contentType:'image/jpeg', upsert:true });
   if (up.error) { if (!quiet) toast('사진을 올리지 못했어요: ' + up.error.message); throw up.error; }
   if (onStage) onStage('save');
   const row = { id, owner: me.id, path, date, kid, task, caption: caption || '', at: Date.now() };
+  if (srvR13 === true && !task && okAlbum(album)) row.album = album;   // R13: 사진첩 사진만 앨범을 적어요 (R13 설정 전 서버에는 칸이 없어서 안 보내요)
   const { error } = await sb.from('photos').insert(row);
   if (error) { if (!quiet) toast('사진 정보를 저장하지 못했어요'); throw error; }
   photoRows.unshift(row);
 }
 const getPhoto = id => photoRows.find(p => p.id === id) || null;
+// R13: 서버에 r13_album.sql 이 있나요? (photos.album 칸 + videos 표) — 없으면 앨범 탭·영상을 숨기고 사진첩은 예전처럼 전체만
+// 확인 요청은 사진 줄 불러오기와 동시에 보내요(기다리는 시간이 늘지 않게) · 한 번 알면 다시 묻지 않아요
+let srvR13 = null, videoRows = [], r13Ask = null;
+function checkR13(){
+  if (srvR13 !== null) return Promise.resolve(srvR13);
+  // R13.1(review-r13 S2): '표·칸이 없다'는 서버 답(42P01·42703·PGRST204·PGRST205)일 때만 R13 전 서버로 정해요.
+  //   연결이 잠깐 끊긴 것 같은 다른 오류는 '모름(null)'으로 두고, 다음에 가정을 열 때 다시 물어요.
+  const missing = e => !!e && ['42P01', '42703', 'PGRST204', 'PGRST205'].includes(String(e.code || ''));
+  return r13Ask || (r13Ask = Promise.all([sb.from('photos').select('album').limit(1), sb.from('videos').select('id').limit(1)])
+    .then(([a, b]) => { srvR13 = !a.error && !b.error ? true : missing(a.error) || missing(b.error) ? false : null; return srvR13; })
+    .catch(() => (srvR13 = null)).finally(() => { r13Ask = null; }));
+}
+async function loadVideoRows(){
+  if (srvR13 === false) { videoRows = []; return; }   // R13 설정 전 서버라는 걸 이미 알면 다시 묻지 않아요
+  const [ok, r] = await Promise.all([checkR13(), sb.from('videos').select('*').eq('owner', viewOwner).order('created_at', { ascending:false })]);
+  videoRows = ok && r && !r.error ? (r.data || []).map(cleanVideoRow).filter(Boolean) : [];
+}
 async function photoURL(id){
   if (urlCache.has(id)) return urlCache.get(id);
   const p = getPhoto(id); if (!p) return '';
@@ -1586,7 +1645,7 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','
 /* R12.1 보안(review-r12 M1): 버튼 동작을 onclick="함수('값')" 글자로 조립하지 않아요.
    on('함수', 값…)이 data-on·data-a(JSON, esc)를 붙이고, 아래 위임 처리기가 허용된 함수만 불러요.
    값 자리의 '$v' = 입력칸 값(체크칸은 checked) · '$e' = 이벤트. */
-const ACTS = new Set(['pickKid','approve','upload','uncheck','openPhoto','tMark','tUnmark','tNoteDel','toggleEvent','delEvent','togglePick','logGoal','delGoal','redeem','rpSet','rpChoosePhotos','saveCap','removePhoto','renameKid','removeKid','removeReward','setTask','setTaskKids','toggleDay','viewFamily','delNotice','admSet','setMember','openMember','adminResetMail']);
+const ACTS = new Set(['pickKid','approve','upload','uncheck','openPhoto','tMark','tUnmark','tNoteDel','toggleEvent','delEvent','togglePick','logGoal','delGoal','redeem','rpSet','rpChoosePhotos','saveCap','removePhoto','renameKid','removeKid','removeReward','setTask','setTaskKids','toggleDay','viewFamily','delNotice','admSet','setMember','openMember','adminResetMail','albTab','movePhoto','openVideo','removeVideo','moveVideo','addVideo']);
 const on = (fn, ...a) => ` data-on="${esc(fn)}" data-a="${esc(JSON.stringify(a))}"`;
 const onChg = (fn, ...a) => ` data-chg="${esc(fn)}" data-a="${esc(JSON.stringify(a))}"`;
 function runAct(el, name, ev){
@@ -1611,7 +1670,36 @@ const okColor = v => typeof v === 'string' && /^#[0-9a-fA-F]{3,8}$/.test(v), okD
 const toNum = (v, lo, hi, d) => { const n = Math.round(+v); return Number.isFinite(n) ? Math.min(hi, Math.max(lo, n)) : d; };
 function cleanPhotoRow(p){
   if (!p || !okId(p.id) || !okDate(p.date)) return null;
-  return { ...p, kid: okId(p.kid) ? p.kid : '', task: okId(p.task) ? p.task : '', caption: String(p.caption ?? ''), path: String(p.path ?? ''), at: +p.at || 0 };
+  return { ...p, kid: okId(p.kid) ? p.kid : '', task: okId(p.task) ? p.task : '', caption: String(p.caption ?? ''), path: String(p.path ?? ''), at: +p.at || 0, album: okAlbum(p.album) ? p.album : null };
+}
+/* R13 앨범 4개 · 유튜브 영상 링크
+   · 사진첩에는 할 일(task)이 없는 사진만 보여요. 할 일 확인 사진은 '오늘 한 일'·성장·리포트에서만.
+   · album 칸이 빈 옛 사진은 '앨범 미정'으로 '전체'에 보이고, 앨범으로 옮길 수 있어요(데이터는 지우거나 옮기지 않아요).
+   · 영상은 videos 표에 유튜브 영상 id(11글자)만 저장해요. 주소 그대로·다른 사이트 주소는 저장하지 않아요. */
+const ALBUMS = { me:'나', family:'가족', trip:'여행', talk:'발표' }, ALBUM_KEYS = Object.keys(ALBUMS);
+const okAlbum = v => typeof v === 'string' && ALBUM_KEYS.includes(v);
+const albOf = x => x && okAlbum(x.album) ? x.album : null;
+const albName = x => albOf(x) ? ALBUMS[albOf(x)] : '앨범 미정';
+const YT_RE = /^[A-Za-z0-9_-]{11}$/;
+// 유튜브 주소 4가지(youtu.be/ID · youtube.com/watch?v=ID · /shorts/ID · /live/ID)에서 영상 id 만 꺼내요. 그 밖의 주소는 '' (거절)
+function ytId(raw){
+  let s = String(raw ?? '').trim(); if (!s || s.length > 300) return '';
+  if (!/^[a-z][a-z0-9+.-]*:/i.test(s)) s = 'https://' + s;
+  let u; try { u = new URL(s); } catch(e) { return ''; }
+  if (!/^https?:$/.test(u.protocol) || u.username || u.password || (u.port && u.port !== '443' && u.port !== '80')) return '';
+  const h = u.hostname.toLowerCase(); let m, id = '';
+  if (h === 'youtu.be') { if ((m = u.pathname.match(/^\/([^/]+)\/?$/))) id = m[1]; }
+  else if (h === 'youtube.com' || h === 'www.youtube.com' || h === 'm.youtube.com') {
+    if (/^\/watch\/?$/.test(u.pathname)) id = u.searchParams.get('v') || '';
+    else if ((m = u.pathname.match(/^\/(?:shorts|live)\/([^/]+)\/?$/))) id = m[1];
+  }
+  return YT_RE.test(id) ? id : '';
+}
+// 미리보기 그림: 실제는 유튜브 썸네일 · 체험은 코드로 그린 카드(누르기 전에는 바깥 사이트에 요청하지 않아요)
+const ytThumb = id => DEMO ? demoVideoThumb(id) : `https://i.ytimg.com/vi/${id}/hqdefault.jpg`;
+function cleanVideoRow(v){
+  if (!v || !okId(v.id) || typeof v.youtube_id !== 'string' || !YT_RE.test(v.youtube_id)) return null;
+  return { id: v.id, owner: v.owner, album: okAlbum(v.album) ? v.album : null, kid: okId(v.kid) ? v.kid : '', date: okDate(v.date) ? v.date : '', title: String(v.title ?? '').slice(0, 100), youtube_id: v.youtube_id, created_at: String(v.created_at ?? '') };
 }
 function pts(kidId){ return (S.points[kidId] || 0) + tFruits(kidId) - (S.spent[kidId] || 0); }   // R12: 선생님 열매 포함
 function guard(){ if (readOnly()) { toast('다른 가정의 기록은 볼 수만 있어요'); return true; } if (!kid()) { toast('먼저 설정에서 아이를 등록해 주세요'); location.hash = '#more'; return true; } return false; }
@@ -2006,7 +2094,7 @@ async function logout(){
 }
 
 async function loadSession(session){
-  me = null; S = null; viewOwner = null; viewRole = null; TM = new Map(); TN = []; photoRows = []; urlCache.clear();
+  me = null; S = null; viewOwner = null; viewRole = null; TM = new Map(); TN = []; photoRows = []; videoRows = []; urlCache.clear();
   if (session) {
     const { data } = await sb.from('profiles').select('*').eq('id', session.user.id).single();
     me = data || { id: session.user.id, email: session.user.email, role:'member', status:'pending' };
@@ -2022,7 +2110,7 @@ async function openFamily(owner){
     const def = await sb.from('settings').select('value').eq('key', 'default_tasks').maybeSingle();
     S = normalize(blankState(def.data && def.data.value)); await sb.from('family_state').upsert({ owner, state: S });
   } else S = blankState();
-  urlCache.clear(); await loadPhotoRows();
+  urlCache.clear(); await Promise.all([loadPhotoRows(), loadVideoRows()]);   // R13: 사진·영상 줄을 함께 불러요
   await loadTeacher(owner, owner === me.id ? me.role : viewRole);   // R12
 }
 
@@ -2779,38 +2867,130 @@ async function rpChoosePhotos(swapId){
 }
 
 /* ========== 사진첩 ========== */
+const alb = { tab:'all' };
+// R13 ①: 할 일 확인 사진은 사진첩에 넣지 않아요.
+// R13.1(review-r13 S3): 다만 할 일 목록에서 지운 과제의 사진은 '오늘 한 일'에도 안 보여서 찾을 길이 없어요 → 사진첩 '전체'에 '앨범 미정'으로 보여요(데이터는 그대로).
+//   (켜기/끄기로 잠시 끈 과제는 S.tasks 에 남아 있어 다시 켜면 '오늘 한 일'에 돌아오니 과제 사진으로 둬요.)
+const isAlbumPhoto = p => !!p && (!p.task || !S.tasks.some(t => t.id === p.task));
+const albumPhotos = () => photoRows.filter(isAlbumPhoto);
+function albTab(k){
+  alb.tab = k === 'all' || okAlbum(k) ? k : 'all'; renderAlbum();
+  const b = document.querySelector(`#albTabs [data-tab="${alb.tab}"]`); if (b) b.focus();
+}
+function videoCard(v){
+  const kd = S.kids.find(x => x.id === v.kid), t = v.title || '제목 없는 영상';
+  return `<div class="ph vd" role="button" tabindex="0" aria-label="영상 보기 · ${esc(t)} · ${esc(albName(v))}${kd ? ' · ' + esc(kd.name) : ''}${v.date ? ' · ' + esc(v.date) : ''}"${on('openVideo', v.id)}><img src="${esc(ytThumb(v.youtube_id))}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer"><span class="vd-play" aria-hidden="true"></span><div class="cap"><b>${esc(t)}</b><span class="alb-tag">${esc(albName(v))}</span><br><span class="muted">${kd ? esc(kd.name) + ' · ' : ''}${esc(v.date)}</span></div></div>`;
+}
 async function renderAlbum(){
+  const r13 = srvR13 === true;
+  if (!r13) alb.tab = 'all';
   $('fKid').innerHTML = kidOptions(true, $('fKid').value || 'all');
-  if (!$('fArea').options.length) $('fArea').innerHTML = '<option value="all">모두</option><option value="free">자유 사진</option>' + areaOptions('');
-  const fk = $('fKid').value || 'all', fa = $('fArea').value, fm = $('fMonth').value;
-  const ps = photoRows.filter(p => (fk==='all' || p.kid===fk) && (!fm || String(p.date).startsWith(fm)) && (fa==='all' || (fa==='free' ? !p.task : (S.tasks.find(t=>t.id===p.task)||{}).area===fa)));
-  if (!ps.length) {
-    const filtered = fk !== 'all' || fa !== 'all' || !!fm;
+  const fk = $('fKid').value || 'all', fm = $('fMonth').value;
+  const all = albumPhotos(), vAll = r13 ? videoRows : [];
+  const inTab = x => alb.tab === 'all' || albOf(x) === alb.tab, keep = x => (fk === 'all' || x.kid === fk) && (!fm || String(x.date).startsWith(fm));
+  const cnt = k => [...all, ...vAll].filter(x => k === 'all' || albOf(x) === k).length;
+  $('albTabs').hidden = !r13;
+  if (r13) $('albTabs').innerHTML = ['all', ...ALBUM_KEYS].map(k => `<button type="button" data-tab="${k}" aria-pressed="${alb.tab === k}"${on('albTab', k)}>${k === 'all' ? '전체' : ALBUMS[k]}<span class="alb-n">${cnt(k)}</span></button>`).join('');
+  $('addVideoBtn').hidden = !r13 || readOnly();
+  $('albUpBtn').hidden = readOnly();
+  $('albNote').innerHTML = srvR13 === false ? '앨범 나누기와 영상 링크는 관리자가 서버에 R13 설정(r13_album.sql)을 적용한 뒤에 쓸 수 있어요. 지금은 사진을 모두 한곳에 보여 줘요.'
+    : r13 && !readOnly() ? '아이 영상은 유튜브에서 <b>「일부 공개」</b>로 올리면 링크를 아는 사람만 볼 수 있어요.' : '';
+  const ps = all.filter(p => inTab(p) && keep(p)), vs = vAll.filter(v => inTab(v) && keep(v));
+  if (!ps.length && !vs.length) {
+    const filtered = fk !== 'all' || !!fm;
     $('albumBody').innerHTML = filtered
       ? '<div class="empty">조건에 맞는 사진이 없어요. <button class="btn sm" style="margin-left:6px" onclick="clearAlbumFilter()">필터 풀기</button></div>'
-      : '<div class="empty">아직 사진이 없어요. 오늘 한 일에서 과제 사진을 올리거나 자유 사진을 올려 보세요.</div>';
+      : `<div class="empty">${alb.tab === 'all' ? '아직 사진첩에 올린 사진이 없어요.' : `아직 ‘${ALBUMS[alb.tab]}’ 앨범에 담은 것이 없어요.`} ${readOnly() ? '' : '‘사진 올리기’로 담아 보세요.'}<br>할 일을 확인한 사진은 ‘오늘 한 일’에서 볼 수 있어요.</div>`;
     return;
   }
-  const byMonth = {}; ps.forEach(p => (byMonth[String(p.date).slice(0,7)] = byMonth[String(p.date).slice(0,7)] || []).push(p));
   let html = '';
+  if (vs.length) html += `<div class="month-h">영상 <span class="muted" style="font-family:var(--sans);font-size:13px">${vs.length}개</span></div><div class="grid photos">${vs.map(videoCard).join('')}</div>`;
+  const byMonth = {}; ps.forEach(p => (byMonth[String(p.date).slice(0,7)] = byMonth[String(p.date).slice(0,7)] || []).push(p));
   for (const [m, list] of Object.entries(byMonth)) {
     html += `<div class="month-h">${m.replace('-','년 ')}월 <span class="muted" style="font-family:var(--sans);font-size:13px">${list.length}장</span></div><div class="grid photos">`;
-    html += list.map(p => { const t = S.tasks.find(x => x.id === p.task), kd = S.kids.find(x => x.id === p.kid);
-      return `<div class="ph" role="button" tabindex="0" aria-label="${t?esc(t.name):'자유 사진'} 사진 크게 보기 · ${kd?esc(kd.name)+' · ':''}${esc(p.date)}"${on('openPhoto', p.id)}><img data-photo="${esc(p.id)}" alt="${t?esc(t.name):'자유 사진'}" loading="lazy" decoding="async"><div class="cap"><b>${t?esc(t.name):'자유 사진'}</b> · ${kd?esc(kd.name):''}<br><span class="muted">${esc(p.date)}${p.caption?' · '+esc(p.caption):''}</span></div></div>`; }).join('');
+    html += list.map(p => { const kd = S.kids.find(x => x.id === p.kid), an = r13 ? albName(p) : '사진';
+      return `<div class="ph" role="button" tabindex="0" aria-label="${esc(an)} 사진 크게 보기 · ${kd?esc(kd.name)+' · ':''}${esc(p.date)}"${on('openPhoto', p.id)}><img data-photo="${esc(p.id)}" alt="${esc(p.caption || an + ' 사진')}" loading="lazy" decoding="async"><div class="cap"><b>${kd?esc(kd.name):''}</b>${r13 ? `<span class="alb-tag">${esc(an)}</span>` : ''}<br><span class="muted">${esc(p.date)}${p.caption?' · '+esc(p.caption):''}</span></div></div>`; }).join('');
     html += '</div>';
   }
   $('albumBody').innerHTML = html;
   document.querySelectorAll('#albumBody img[data-photo]').forEach(async im => im.src = await photoURL(im.dataset.photo));
 }
-function clearAlbumFilter(){ $('fKid').value = 'all'; $('fArea').value = 'all'; $('fMonth').value = ''; renderAlbum(); }
+function clearAlbumFilter(){ $('fKid').value = 'all'; $('fMonth').value = ''; renderAlbum(); }
+// 앨범 옮기기 고르는 칸 (사진·영상 크게 보기 창 안)
+const albMoveHTML = (x, fn) => srvR13 === true && !readOnly() ? `<span class="vd-move"><select id="albMove" aria-label="옮길 앨범">${ALBUM_KEYS.map(k => `<option value="${k}"${k === albOf(x) ? ' selected' : ''}>${ALBUMS[k]}</option>`).join('')}</select><button class="btn sm"${on(fn, x.id)}>앨범 옮기기</button></span>` : '';
+async function albMoveCommon(x, table, what){
+  const to = ($('albMove') || {}).value;
+  if (!x || !okAlbum(to) || readOnly() || srvR13 !== true) return;
+  if (to === albOf(x)) { toast(`이미 ‘${ALBUMS[to]}’ 앨범에 있어요`); return; }
+  if (!await parentGate({ title:'앨범 옮기기', msg:`이 ${what}${josa(what, '을', '를')} <b>${ALBUMS[to]}</b> 앨범으로 옮길까요?`, ask:true, ok:'옮기기' })) return;
+  const { error } = await sb.from(table).update({ album: to }).eq('id', x.id);
+  if (error) { toast('옮기지 못했어요. 인터넷 연결을 확인해 주세요.'); return; }
+  x.album = to; closeModal(); route(); toast(`‘${ALBUMS[to]}’ 앨범으로 옮겼어요`);
+}
+function movePhoto(id){ const p = getPhoto(id); if (isAlbumPhoto(p)) return albMoveCommon(p, 'photos', '사진'); }
+function moveVideo(id){ return albMoveCommon(videoRows.find(v => v.id === id), 'videos', '영상'); }
+function openVideo(id){
+  const v = videoRows.find(x => x.id === id); if (!v || !YT_RE.test(v.youtube_id)) return;
+  const kd = S.kids.find(x => x.id === v.kid), t = v.title || '제목 없는 영상';
+  // R13.1(review-r13 M1): 키보드로도 재생 — 창을 열면 초점이 재생 틀로 가고, Tab 순서는 닫기 → 재생 틀(안의 버튼들) → 앨범·지우기 → 다시 닫기.
+  //   재생 틀 안에서는 Esc 가 이 앱에 오지 않아요(다른 사이트 틀) → Shift+Tab 한 번이면 '닫기'에 가요.
+  $('modalBox').innerHTML = `<div class="vd-top"><span class="tag">${esc(albName(v))}</span><b class="vd-t">${esc(t)}</b><button class="btn sm" id="vdClose" onclick="closeModal()">닫기</button></div>
+    <div class="vd-frame"><iframe src="https://www.youtube-nocookie.com/embed/${v.youtube_id}?rel=0" title="${esc(t)} · 유튜브 영상" allow="accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin" aria-describedby="vdKeyHint"></iframe></div>
+    <p class="vd-hint" id="vdKeyHint">키보드: Tab 한 번이면 영상의 ‘재생’ 버튼이에요(Enter). 영상 안에서는 Esc 대신 Shift+Tab 으로 ‘닫기’에 가요.</p>
+    <div style="display:flex;gap:10px;align-items:center;margin-top:8px;flex-wrap:wrap">
+      <span class="muted" style="flex:1 1 150px;white-space:nowrap">${kd ? esc(kd.name) + ' · ' : ''}${esc(v.date)}</span>
+      ${albMoveHTML(v, 'moveVideo')}
+      ${(!readOnly() || isAdmin()) ? `<button class="btn sm"${on('removeVideo', v.id)}>영상 지우기</button>` : ''}
+    </div>`;
+  modalOpen('영상 보기 · ' + t, false);
+  $('modalBox').querySelector('iframe').focus();
+}
+async function removeVideo(id){
+  const v = videoRows.find(x => x.id === id); if (!v || (readOnly() && !isAdmin())) return;
+  if (!await parentGate({ title:'영상 지우기', msg:'사진첩에서 이 영상 링크를 지울까요? 유튜브에 올린 영상은 그대로 남아요.', ask:true, ok:'지우기' })) return;
+  const { error } = await sb.from('videos').delete().eq('id', id);
+  if (error) { toast('지우지 못했어요. 인터넷 연결을 확인해 주세요.'); return; }
+  videoRows = videoRows.filter(x => x.id !== id); closeModal(); route(); toast('영상 링크를 지웠어요');
+}
+function addVideo(){
+  if (guard()) return;
+  if (srvR13 !== true) { toast('영상 링크는 R13 설정 뒤에 쓸 수 있어요'); return; }
+  const def = okAlbum(alb.tab) ? alb.tab : 'me';
+  let busy = false;
+  const submit = async () => {
+    if (busy) return;
+    const yid = ytId($('vdUrl').value);
+    if (!yid) { $('vdErr').textContent = '유튜브 영상 주소만 넣을 수 있어요. (youtu.be/… · youtube.com/watch?v=… · youtube.com/shorts/… · youtube.com/live/…)'; $('vdUrl').setAttribute('aria-invalid', 'true'); $('vdUrl').focus(); return; }
+    const row = { id: uid(), owner: me.id, album: okAlbum($('vdAlb').value) ? $('vdAlb').value : 'me', kid: okId($('vdKid').value) ? $('vdKid').value : null, date: okDate($('vdDate').value) ? $('vdDate').value : curDate, title: $('vdTitle').value.trim().slice(0, 100), youtube_id: yid };
+    busy = true; const { error } = await sb.from('videos').insert(row); busy = false;
+    if (error) { $('vdErr').textContent = '저장하지 못했어요. 인터넷 연결을 확인하고 다시 눌러 주세요.'; return; }
+    const v = cleanVideoRow({ ...row, created_at: new Date().toISOString() }); if (v) videoRows.unshift(v);
+    dlgHide(); alb.tab = row.album; route(); toast(`‘${ALBUMS[row.album]}’ 앨범에 영상을 넣었어요`);
+  };
+  dlgShow(`<span class="dlg-h" aria-hidden="true" translate="no">映</span><h3 id="dlgT">영상 링크 넣기</h3>
+    <p class="dlg-b" id="dlgB">유튜브 주소를 붙여 넣으면 사진첩에서 바로 볼 수 있어요.<br><b>아이 영상은 유튜브에서 「일부 공개」로 올리면 링크를 아는 사람만 볼 수 있어요.</b></p>
+    <label class="f" for="vdUrl">유튜브 주소</label><input type="url" id="vdUrl" placeholder="https://youtu.be/…" autocomplete="off" inputmode="url" aria-describedby="vdErr" autofocus>
+    <p class="vd-err" id="vdErr" role="alert"></p>
+    <label class="f" for="vdTitle">제목</label><input type="text" id="vdTitle" maxlength="100" placeholder="예: 첫 피아노 발표회" autocomplete="off">
+    <div class="vd-row"><div><label class="f" for="vdAlb">앨범</label><select id="vdAlb">${ALBUM_KEYS.map(k => `<option value="${k}"${k === def ? ' selected' : ''}>${ALBUMS[k]}</option>`).join('')}</select></div>
+      <div><label class="f" for="vdKid">아이</label><select id="vdKid">${kidOptions(false, kid().id)}</select></div>
+      <div><label class="f" for="vdDate">날짜</label><input type="date" id="vdDate" value="${curDate}"></div></div>
+    <div class="dlg-act"><button type="button" class="btn" data-x>취소</button><button type="button" class="btn gold" data-ok>넣기</button></div>`,
+    { cancel: () => dlgHide(), onKey: e => { if (e.key === 'Enter' && e.target.tagName === 'INPUT') { e.preventDefault(); submit(); } } });
+  $('dlgBox').querySelector('[data-ok]').onclick = submit;
+  $('dlgBox').querySelector('[data-x]').onclick = () => dlgHide();
+  $('vdUrl').addEventListener('input', () => { $('vdErr').textContent = ''; $('vdUrl').removeAttribute('aria-invalid'); });
+}
 async function openPhoto(id){
   const p = getPhoto(id); if (!p) return;
   const t = S.tasks.find(x => x.id === p.task), kd = S.kids.find(x => x.id === p.kid);
-  $('modalBox').innerHTML = `<img src="${await photoURL(id)}" alt="${esc(t ? t.name : '자유 사진')} 사진${kd ? ' · ' + esc(kd.name) : ''} · ${esc(p.date)}">
+  const an = !isAlbumPhoto(p) ? '' : srvR13 === true ? albName(p) : '사진첩 사진';   // R13 · R13.1 지운 과제 사진 포함
+  $('modalBox').innerHTML = `<img src="${await photoURL(id)}" alt="${esc(t ? t.name : an)} 사진${kd ? ' · ' + esc(kd.name) : ''} · ${esc(p.date)}">
     <div style="display:flex;gap:10px;align-items:center;margin-top:12px;flex-wrap:wrap">
-      <span class="tag">${t ? `<b>${AREAS[t.area].hanja}</b>${esc(t.name)}` : '자유 사진'}</span><span class="muted">${kd?esc(kd.name):''} · ${esc(p.date)}</span>
+      <span class="tag">${t ? `<b>${AREAS[t.area].hanja}</b>${esc(t.name)}` : esc(an || '사진')}</span><span class="muted">${kd?esc(kd.name):''} · ${esc(p.date)}</span>
       ${readOnly() ? `<span class="muted" style="flex:1">${esc(p.caption||'')}</span>` : `<input type="text" id="capIn" value="${esc(p.caption||'')}" placeholder="한 줄 메모" aria-label="사진 한 줄 메모" style="flex:1;min-width:200px">
       <button class="btn sm gold"${on('saveCap', id)}>메모 저장</button>`}
+      ${isAlbumPhoto(p) ? albMoveHTML(p, 'movePhoto') : ''}
       ${(!readOnly() || isAdmin()) ? `<button class="btn sm"${on('removePhoto', id)}>사진 삭제</button>` : ''}
       <button class="btn sm" onclick="closeModal()">닫기</button>
     </div>`;
@@ -2818,7 +2998,8 @@ async function openPhoto(id){
 }
 async function saveCap(id){ const cap = $('capIn').value.trim(); await sb.from('photos').update({ caption:cap }).eq('id', id); const p = getPhoto(id); if (p) p.caption = cap; toast('메모를 저장했어요'); closeModal(); route(); }
 async function removePhoto(id){
-  if (!await parentGate({ title:'사진 삭제', msg:'이 사진을 삭제할까요? 이 사진으로 한 체크도 함께 취소돼요.', ask:true, ok:'삭제하기' })) return;
+  const pp = getPhoto(id);   // R13.1(review-r13 S1): 체크가 걸린 과제 사진일 때만 '체크도 취소' 안내
+  if (!await parentGate({ title:'사진 삭제', msg:'이 사진을 삭제할까요?' + (pp && pp.task ? ' 이 사진으로 한 체크도 함께 취소돼요.' : ''), ask:true, ok:'삭제하기' })) return;
   if (!readOnly()) {
     for (const [key, c] of Object.entries(S.checks)) if (c.photo === id) {
       const kidId = key.split('|')[1];
@@ -2840,23 +3021,30 @@ function modalOpen(label, focusFirst){
 function closeModal(){
   if (!$('modal').classList.contains('on')) return;
   $('modal').classList.remove('on');
+  if ($('modalBox').querySelector('iframe')) $('modalBox').innerHTML = '';   // R13: 영상 창을 닫으면 재생도 멈춰요
   const p = modalPrev; modalPrev = null;
   if (p && document.contains(p) && p.offsetParent !== null) p.focus();
 }
+const modalFocusables = () => { const b = $('modalBox'); return [...b.querySelectorAll('button:not([disabled]),[href],input:not([type=hidden]):not([disabled]),select,textarea,iframe,[tabindex]:not([tabindex="-1"])')].filter(e => e.offsetParent !== null); };   // R13.1: 영상 틀(iframe)도 초점 자리
 $('modal').addEventListener('keydown', e => {
   if (e.key !== 'Tab') return;
-  const fs = focusables($('modalBox')); if (!fs.length) { e.preventDefault(); return; }
+  const fs = modalFocusables(); if (!fs.length) { e.preventDefault(); return; }
   const i = fs.indexOf(document.activeElement);
   if (e.shiftKey && i <= 0) { e.preventDefault(); fs[fs.length - 1].focus(); }
   else if (!e.shiftKey && (i === fs.length - 1 || i < 0)) { e.preventDefault(); fs[0].focus(); }
 });
-// 사진첩에서 고른 사진도 여러 장 올리기 목록으로 들어가요 (기본: 자유 사진)
+// R13: 영상 창은 안에 유튜브 틀(iframe)이 있어 Tab 이 틀 밖으로 새어 나갈 수 있어요 → 창 밖으로 나간 초점은 창 안 첫 버튼으로 돌려요
+document.addEventListener('focusin', e => {
+  if (!$('modal').classList.contains('on') || !$('modalBox').querySelector('iframe') || !$('dlg').hidden || $('modal').contains(e.target)) return;
+  const f = $('modalBox').querySelector('iframe') || focusables($('modalBox'))[0]; if (f) f.focus();
+});
+// 사진첩에서 고른 사진은 지금 보는 앨범으로 여러 장 올리기 목록에 들어가요 (R13 · 전체를 보고 있으면 '나')
 $('freeUpload').addEventListener('change', e => {
   const files = [...e.target.files]; e.target.value = '';
   if (guard() || !files.length) return;
   bulkAdd(files, { free:true });
 });
-['fKid','fArea','fMonth'].forEach(id => $(id).addEventListener('change', renderAlbum));
+['fKid','fMonth'].forEach(id => $(id).addEventListener('change', renderAlbum));
 
 /* ========== 사진 여러 장 한번에 올리기 (R6) ==========
    오늘 한 일·사진첩 위에 한 칸(#bulk)을 두고 화면에 따라 옮겨 달아요. 컴퓨터는 화면 어디에나 끌어다 놓기, 휴대폰은 input multiple.
@@ -2902,6 +3090,7 @@ function bulkAdd(files, { free = false } = {}){
   if (lastRoute !== 'today' && lastRoute !== 'album') location.hash = '#today';
   const rej = [], dupQ = [], dupUp = []; let over = 0; const added = [];
   const have = new Set(bulk.items.map(i => i.key)), sent = upKeys(), k = kid();
+  const albItem = free && lastRoute === 'album';   // R13: 사진첩에서 담은 사진 = 할 일 없이 앨범에만
   for (const f of files) {
     if (!isImg(f)) { rej.push(f.name); continue; }
     const key = fileKey(f);
@@ -2910,7 +3099,7 @@ function bulkAdd(files, { free = false } = {}){
     if (bulk.items.length >= BULK_MAX) { over++; continue; }
     have.add(key);
     const date = bulk.useFileDate && f.lastModified ? fmt(new Date(f.lastModified)) : curDate;
-    const it = { q:'q' + (++bulk.seq), file:f, key, url:URL.createObjectURL(f), kid:k.id, date, task:'', free, st:'wait', prog:0, err:'', pid:null };
+    const it = { q:'q' + (++bulk.seq), file:f, key, url:URL.createObjectURL(f), kid:k.id, date, task:'', free, alb: albItem, album: albItem ? (okAlbum(alb.tab) ? alb.tab : 'me') : null, st:'wait', prog:0, err:'', pid:null };
     bulk.items.push(it); it.task = free ? '' : autoTask(it); added.push(it);
   }
   const m = [];
@@ -2938,9 +3127,10 @@ function bulkRowHTML(it){
       <div class="bk-pick">
         <select data-f="kid" aria-label="${esc(it.file.name)} · 아이"${off}>${kidOptions(false, it.kid)}</select>
         <input type="date" data-f="date" value="${it.date}" aria-label="${esc(it.file.name)} · 날짜"${off}>
-        <select data-f="task" class="bk-task" aria-label="${esc(it.file.name)} · 할 일"${off}><option value="" ${it.task ? '' : 'selected'}>자유 사진 (사진첩에만)</option>${ts.map(opt).join('')}</select>
+        ${it.alb ? (srvR13 === true ? `<select data-f="album" class="bk-task" aria-label="${esc(it.file.name)} · 앨범"${off}>${ALBUM_KEYS.map(a => `<option value="${a}" ${a === it.album ? 'selected' : ''}>앨범 · ${ALBUMS[a]}</option>`).join('')}</select>` : '')
+          : `<select data-f="task" class="bk-task" aria-label="${esc(it.file.name)} · 할 일"${off}><option value="" ${it.task ? '' : 'selected'}>${srvR13 === true ? '자유 사진 (사진첩 ‘나’ 앨범)' : '자유 사진 (사진첩에만)'}</option>${ts.map(opt).join('')}</select>`}
       </div>
-      ${locked ? '' : `<div class="bk-chips" role="group" aria-label="할 일 빠르게 고르기">${chips.map(t => `<button type="button" data-chip="${t.id}">${esc(t.name)}</button>`).join('')}${it.task ? '<button type="button" data-chip="">자유 사진</button>' : ''}${!ts.length ? '<span>이날은 정해진 할 일이 없어요</span>' : !chips.length && !it.task ? '<span>이날 할 일은 모두 체크했어요</span>' : ''}</div>`}
+      ${locked || it.alb ? '' : `<div class="bk-chips" role="group" aria-label="할 일 빠르게 고르기">${chips.map(t => `<button type="button" data-chip="${t.id}">${esc(t.name)}</button>`).join('')}${it.task ? '<button type="button" data-chip="">자유 사진</button>' : ''}${!ts.length ? '<span>이날은 정해진 할 일이 없어요</span>' : !chips.length && !it.task ? '<span>이날 할 일은 모두 체크했어요</span>' : ''}</div>`}
       ${cur && S.checks[ck(it.date, it.kid, cur.id)] && it.st !== 'done' ? '<div class="bk-note">이미 체크한 할 일이에요. 올리면 사진만 바뀌어요.</div>' : ''}
       ${it.st === 'fail' ? `<div class="bk-note bad">${esc(it.err || '올리지 못했어요')}</div>` : ''}
     </div>
@@ -2960,7 +3150,7 @@ function bulkRender(){
   el.innerHTML = `<div class="bk-head">
       <label class="bk-drop${items.length ? ' slim' : ''}">
         <span class="bk-ic" aria-hidden="true" translate="no">寫</span>
-        <span class="bk-tx"><b>사진 여러 장 한번에 올리기</b><span class="bk-desk">사진을 이 칸이나 화면 어디에나 끌어다 놓거나, 눌러서 여러 장을 골라요.</span><span class="bk-mob">눌러서 사진을 여러 장 골라요.</span> 아직 안 한 할 일에 순서대로 연결돼요.</span>
+        <span class="bk-tx"><b>사진 여러 장 한번에 올리기</b><span class="bk-desk">사진을 이 칸이나 화면 어디에나 끌어다 놓거나, 눌러서 여러 장을 골라요.</span><span class="bk-mob">눌러서 사진을 여러 장 골라요.</span> ${lastRoute === 'album' ? (srvR13 === true ? `지금 보는 앨범(${okAlbum(alb.tab) ? ALBUMS[alb.tab] : '나'})에 담겨요. 사진마다 앨범을 바꿀 수 있어요.` : '사진첩에 담겨요.') : '아직 안 한 할 일에 순서대로 연결돼요.'}</span>
         <span class="btn sm">사진 고르기</span>
         <input type="file" accept="image/*" multiple id="bulkInput" class="vh">
       </label>
@@ -3007,6 +3197,7 @@ $('bulk').addEventListener('change', e => {
     if (!it.free || it.task) { it.task = ''; it.task = autoTask(it); }
     bulkRender();
   } else if (t.dataset.f === 'task') { it.task = t.value; it.free = !t.value; bulkRender(); }
+  else if (t.dataset.f === 'album') { if (okAlbum(t.value)) it.album = t.value; bulkRender(); }
 });
 $('bulk').addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return;
@@ -3051,7 +3242,7 @@ async function bulkOne(it){
     const blob = await shrink(it.file);
     it.st = 'up'; it.prog = .45; bulkPaintRow(it);
     if (!it.pid) it.pid = uid();
-    await putPhoto({ id: it.pid, blob, date: it.date, kid: it.kid, task: it.task || null, quiet:true, onStage: () => { it.st = 'save'; it.prog = .8; bulkPaintRow(it); } });
+    await putPhoto({ id: it.pid, blob, date: it.date, kid: it.kid, task: it.task || null, album: it.task ? null : (it.alb ? it.album : 'me'), quiet:true, onStage: () => { it.st = 'save'; it.prog = .8; bulkPaintRow(it); } });
     it.st = 'done'; it.prog = 1; addUpKey(it.key, it.pid); bulkPaintRow(it);
     if (it.task) leafPush(it);
   } catch(e) { it.st = 'fail'; it.prog = 0; it.err = '올리지 못했어요' + (e && e.message ? ': ' + e.message : ''); bulkPaintRow(it); }
@@ -3147,7 +3338,7 @@ async function saveProfile(){
   me.name = $('myName').value.trim(); me.family = $('myFamily').value.trim(); renderAuthArea(); toast('저장했어요');
 }
 function exportBackup(){
-  const data = JSON.stringify({ app:'eunhye-homeschool', v:2, exported: new Date().toISOString(), state:S, photos: photoRows.map(({id,date,kid,task,caption}) => ({id,date,kid,task,caption})) }, null, 1);
+  const data = JSON.stringify({ app:'eunhye-homeschool', v:2, exported: new Date().toISOString(), state:S, photos: photoRows.map(({id,date,kid,task,caption,album}) => ({id,date,kid,task,caption,album})), videos: videoRows.map(({id,date,kid,title,album,youtube_id}) => ({id,date,kid,title,album,youtube_id})) }, null, 1);
   const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([data], { type:'application/json' }));
   a.download = `은혜의홈스쿨-기록-${fmt(new Date())}.json`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
 }
