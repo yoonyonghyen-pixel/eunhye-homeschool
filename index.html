@@ -1759,7 +1759,7 @@ function dlgShow(html, o = {}){
 }
 function dlgHide(){
   $('dlg').hidden = true; dlg.key = dlg.cancel = null; $('dlgBox').innerHTML = '';
-  const p = dlg.prev, sig = dlg.sig; dlg.prev = dlg.sig = null; if (p && p.focus && document.contains(p)) p.focus();
+  const p = dlg.prev, sig = dlg.sig; dlg.prev = dlg.sig = null; if (p && p.focus && document.contains(p)) p.focus({ preventScroll:true });   // R16: 포커스만 돌려놓고 화면은 움직이지 않아요 (아이폰은 누른 버튼에 포커스가 안 가서, 앞서 포커스를 받은 제목으로 화면이 올라갔어요)
   setTimeout(() => restoreFocus(sig), 140);   // 창을 닫은 뒤 화면을 다시 그려 버튼이 바뀌어도 (review-r5 S3)
 }
 // 다시 그린 같은 버튼 → 같은 할 일 카드 → 지금 화면 제목 순서로 포커스를 돌려놓아요
@@ -2489,7 +2489,8 @@ function addEvent(){
   if (repeat === 'none') { e.date = ($('evDate')||{}).value || curDate; delete e.from; weekStart = mondayOf(parse(e.date)); }
   S.events.push(e); $('evTitle').value = ''; $('evTime').value = ''; save(); renderPlan(); toast(repeat === 'none' ? '일정을 추가했어요' : `${repeatText(e)} 고정 일정으로 넣었어요`);
 }
-function toggleEvent(id, ds){ if (guard()) return; const e = S.events.find(x => x.id === id); e.doneOn = e.doneOn || {}; e.doneOn[ds] ? delete e.doneOn[ds] : e.doneOn[ds] = true; save(); route(); }
+function toggleEvent(id, ds){ if (guard()) return; const e = S.events.find(x => x.id === id); e.doneOn = e.doneOn || {}; e.doneOn[ds] ? delete e.doneOn[ds] : e.doneOn[ds] = true; save();
+  if (lastRoute === 'plan') renderPlan(); else route(); }   // R16: 일정 계획에서 체크할 때는 그 자리에서 다시 그려요 (route() 는 화면 맨 위로 올려요 — 페이지를 옮길 때만)
 async function delEvent(id){ if (guard()) return; const e = S.events.find(x => x.id === id); if (!e) return;
   if (!await parentGate({ title: e.repeat !== 'none' ? '고정 일정 지우기' : '일정 지우기', msg:`‘${esc(e.title)}’ ${e.repeat !== 'none' ? '고정 일정' : '일정'}${josa(e.repeat !== 'none' ? '고정 일정' : '일정', '을', '를')} 지울까요?`, ask:true, ok:'지우기' })) return; S.events = S.events.filter(x => x.id !== id); save(); renderPlan(); }
 function shiftWeek(n){ const d = parse(weekStart); d.setDate(d.getDate()+7*n); weekStart = fmt(d); renderPlan(); }
