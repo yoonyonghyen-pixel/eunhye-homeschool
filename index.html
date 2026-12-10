@@ -196,6 +196,10 @@ svg text{font-family:var(--sans)}
 .alb-tabs[hidden],#addVideoBtn[hidden],#albUpBtn[hidden]{display:none!important}
 .alb-tabs .alb-n{font-weight:500;opacity:.7;margin-left:2px}
 .alb-note{font-size:14px;color:var(--sub);margin:-4px 0 16px}
+.pv-nav{display:flex;align-items:center;justify-content:center;gap:14px;margin:0 0 10px}
+.pv-btn{min-width:44px;min-height:44px;font-size:24px;line-height:1;padding:0 12px}
+.pv-btn:disabled{opacity:.35;cursor:default}
+.pv-count{font-variant-numeric:tabular-nums;font-size:15px;color:var(--sub);min-width:64px;text-align:center}
 .alb-tag{display:inline-block;font-size:11px;font-weight:700;padding:1px 7px;border-radius:999px;background:rgba(255,252,245,.22);margin-left:4px}
 .ph.vd{cursor:pointer;background:#1E2A22}
 .ph.vd img{opacity:.92}
@@ -1214,9 +1218,11 @@ function demoBackend(role){
   const learnerIds = () => new Set(D().profiles.filter(p => p.role === 'learner' && p.status === 'approved').map(p => p.id));
   const meIdD = role === 'admin' ? 'demo-admin' : 'demo-me';
   const canTeachD = id => (role === 'teacher' || role === 'admin') && learnerIds().has(id);
+  const approvedD = id => D().album_dir.some(p => p.id === id && p.status === 'approved');   // R15: 서버 is_approved_id 흉내 (profiles 읽기 규칙과 따로)
   const visible = (t, r) => role === 'admin' ? true
     : t === 'profiles' ? r.id === meIdD   // R12.1: 교사도 profiles 는 자기 줄만 (학습자 목록은 teacher_learners 함수)
-    : t === 'family_state' || t === 'photos' || t === 'videos' ? r.owner === meIdD || canTeachD(r.owner)
+    : t === 'photos' || t === 'videos' ? r.owner === meIdD || canTeachD(r.owner) || (!demoNoR15 && (t === 'videos' || r.task == null) && approvedD(r.owner))   // R15: 사진첩 사진·영상은 승인된 가정 것이면 누구나
+    : t === 'family_state' ? r.owner === meIdD || canTeachD(r.owner)
     : t === 'teacher_marks' || t === 'teacher_notes' ? r.learner === meIdD || canTeachD(r.learner) : true;
   let tSeq = 100;
   const blobURL = new Map();
@@ -1229,6 +1235,8 @@ function demoBackend(role){
     constructor(t){ this.t = t; this.op = 'select'; this.f = []; this.ord = null; this.lim = null; this.one = null; this.count = false; this.head = false; this.val = null; }
     select(cols, opt){ this.cols = String(cols || ''); if (this.op === 'select' && opt) { this.count = !!opt.count; this.head = !!opt.head; } return this; }
     eq(k, v){ this.f.push([k, v]); return this; }
+    neq(k, v){ this.f.push([k, v, 'neq']); return this; }   // R15
+    is(k, v){ this.f.push([k, v, 'is']); return this; }   // R15: .is('task', null)
     order(k, o){ this.ord = [k, !o || o.ascending !== false]; return this; }
     limit(n){ this.lim = n; return this; }
     single(){ this.one = 'single'; return this; }
@@ -1246,7 +1254,7 @@ function demoBackend(role){
       if (demoNoR13 && this.t === 'videos') return { data:null, error:{ code:'42P01', message:'relation "public.videos" does not exist' } };
       if (demoNoR13 && this.t === 'photos' && (/album/.test(this.cols || '') || [].concat(this.val || []).some(v => v && typeof v === 'object' && 'album' in v))) return { data:null, error:{ code:'42703', message:'column photos.album does not exist' } };
       const rows = D()[this.t] = D()[this.t] || [], key = keyOf[this.t] || 'id';
-      const hit = r => this.f.every(([k, v]) => r[k] === v);
+      const hit = r => this.f.every(([k, v, op]) => op === 'neq' ? r[k] !== v : op === 'is' ? (v === null ? r[k] == null : r[k] === v) : r[k] === v);
       if (this.op === 'insert' || this.op === 'upsert') {
         (Array.isArray(this.val) ? this.val : [this.val]).forEach(v => {
           v = clone(v);
@@ -1272,6 +1280,8 @@ function demoBackend(role){
   const demoNoR12 = ['r9', 'r11'].includes(new URLSearchParams(location.search).get('srv'));
   // R13 검사용: ?srv=r12 (또는 r11·r9) → 앨범·영상(r13_album.sql)을 아직 적용하지 않은 서버 흉내
   const demoNoR13 = ['r9', 'r11', 'r12'].includes(new URLSearchParams(location.search).get('srv'));
+  // R15 검사용: ?srv=r13 (또는 그 전) → 함께 보는 사진첩(r15_shared_album.sql)을 아직 적용하지 않은 서버 흉내 (album_posters 없음 · 다른 가정 사진첩 안 보임)
+  const demoNoR15 = ['r9', 'r11', 'r12', 'r13'].includes(new URLSearchParams(location.search).get('srv'));
   const meId = role === 'admin' ? 'demo-admin' : 'demo-me', session = { user:{ id: meId, email: 'demo@example.com' } };
   const authCbs = [];
   return {
@@ -1298,6 +1308,9 @@ function demoBackend(role){
         return wait({ data:id, error:null });
       }
       if (fn === 'teacher_note_del') { const n = (D().teacher_notes || []).find(x => x.id === a.p_id); if (!n || (n.teacher !== meIdD && role !== 'admin')) return wait({ data:null, error:{ message:'내가 쓴 멘트만 지울 수 있어요' } }); D().teacher_notes = D().teacher_notes.filter(x => x !== n); return wait({ data:null, error:null }); }
+      // R15: 사진첩에 올린 승인된 가정 이름 (이메일 없음) · r15 전 서버에는 함수가 없어요
+      if (fn === 'album_posters') { if (demoNoR15) return wait({ data:null, error:{ code:'PGRST202', message:'Could not find the function public.album_posters without parameters in the schema cache' } });
+        const d = D(); return wait({ data: d.album_dir.filter(p => p.status === 'approved' && (d.photos.some(x => x.owner === p.id && x.task == null) || (d.videos || []).some(v => v.owner === p.id))).map(({ id, name, family }) => ({ id, name, family })), error:null }); }
       if (fn === 'admin_set_hold' && !demoOldSrv) { const p = D().profiles.find(x => x.id === a.p_id); if (p && p.status === 'pending') { p.status = 'suspended'; p.held_at = new Date().toISOString(); } return wait({ data:null, error:null }); }
       return { data:null, error:{ message:'체험 모드에서는 쓸 수 없어요' } };
     },
@@ -1419,8 +1432,11 @@ function demoSeed(role){
     me,
     profiles,
     family_state: [{ owner:meId, state:mine.state, updated_at: hrs(2) }].concat(staff ? [{ owner:'demo-f2', state:other.state, updated_at: hrs(20) }, { owner:'demo-f5', state:baramState, updated_at: iso(-11) }, { owner:'demo-f4', state:blankState(), updated_at: iso(-30) }, { owner:'demo-f8', state:family('demo-f8', [{ id:'k5', name:'해', color:'#C0662E' }], { photos:false, days:3 }).state, updated_at: iso(-2) }] : []),
-    photos: mine.photos.concat(staff ? other.photos : []),
-    videos: mine.videos.concat(staff ? other.videos : []),   // R13
+    // R15: 다른 가정(들꽃네) 사진·영상은 누구에게나 서버에 있어요 — 보이는지는 읽기 규칙(visible)이 정해요. 정지된 냇가네 사진첩 사진 1장은 늘 숨어야 해요.
+    photos: mine.photos.concat(other.photos, [{ id:'demo-demo-f4-free1', owner:'demo-f4', path:'demo/free/leaf/naetga1.svg', date:F(day(-1)), kid:'k1', task:null, album:'me', caption:'냇가네 사진 (정지된 가정 · 보이면 안 돼요)', at:day(-1).getTime() + 9 },
+      { id:'demo-demo-f2-free9', owner:'demo-f2', path:'demo/free/bird/deul9.svg', date:F(day(-1)), kid:'k1', task:null, album:'family', caption:'들꽃네 아이 (아이 id가 우리 집 아이와 같아요)', at:day(-1).getTime() + 8 }]),
+    videos: mine.videos.concat(other.videos),   // R13 · R15
+    album_dir: [{ id:meId, name:me.name, family:me.family, status:'approved' }, { id:'demo-f2', name:'들꽃 부모', family:'들꽃네', status:'approved' }, { id:'demo-f4', name:'냇가 부모', family:'냇가네', status:'suspended' }],   // R15: album_posters·승인 확인 흉내용 (화면에는 안 나가요)
     // R12 교사 기록 (체험 학습자 화면에서 보이도록 오늘 멘트 1개·열매 1개)
     teacher_marks: role === 'learner' ? [{ id:1, learner:meId, kid:'k1', day:F(today), task:mine.state.tasks.find(t => t.on).id, kind:'fruit', teacher:'demo-t1' }, { id:2, learner:meId, kid:'k1', day:F(today), task:mine.state.tasks.find(t => t.on).id, kind:'check', teacher:'demo-t1' }] : [],
     teacher_notes: role === 'learner' ? [{ id:1, learner:meId, kid:'k1', day:F(today), body:'하늘아, 오늘 큐티 정리가 정말 꼼꼼했어요. 내일도 기대할게요!', teacher:'demo-t1', created_at: hrs(1) }] : [],
@@ -1594,17 +1610,38 @@ async function loadVideoRows(){
   const [ok, r] = await Promise.all([checkR13(), sb.from('videos').select('*').eq('owner', viewOwner).order('created_at', { ascending:false })]);
   videoRows = ok && r && !r.error ? (r.data || []).map(cleanVideoRow).filter(Boolean) : [];
 }
+/* R15 함께 보는 사진첩: 승인된 다른 가정의 사진첩 사진(할 일 없는 사진)·영상도 함께 보여요. 올린 가정 이름을 붙여요.
+   · 서버 읽기 규칙(r15_shared_album.sql)이 거르고, 여기서도 한 번 더 걸러요: 할 일이 붙은 줄은 빼고, album_posters 에 있는(승인된) 가정 것만.
+   · 남의 줄은 보기만 해요(메모·앨범 옮기기 없음 · 지우기는 관리자만).
+   · r15 전 서버(album_posters 함수 없음)면 예전처럼 우리 가정 것만 보여요. */
+let srvR15 = null, sharedRows = [], sharedVideos = [], posters = new Map();
+async function loadSharedAlbum(){
+  sharedRows = []; sharedVideos = [];
+  if (srvR15 === false) return;
+  let r; try { r = await sb.rpc('album_posters'); } catch(e) { r = { error: e || {} }; }   // supabase 빌더는 then 만 있어서 try 로 받아요
+  if (r.error) { srvR15 = ['PGRST202', '42883'].includes(String(r.error.code || '')) ? false : null; return; }   // 함수 없음 = r15 전 서버 · 그 밖의 오류 = 모름(다음에 다시)
+  srvR15 = true;
+  posters = new Map((r.data || []).filter(x => x && typeof x.id === 'string').map(x => [x.id, { name: String(x.name ?? ''), family: String(x.family ?? '') }]));
+  let ph, vd; try { [ph, vd] = await Promise.all([
+    sb.from('photos').select('*').is('task', null).neq('owner', viewOwner).order('at', { ascending:false }).limit(1000),
+    srvR13 === true ? sb.from('videos').select('*').neq('owner', viewOwner).order('created_at', { ascending:false }).limit(500) : Promise.resolve({ data:[] })]); } catch(e) { return; }   // 연결이 끊기면 우리 가정 것만
+  sharedRows = (ph.error ? [] : ph.data || []).map(cleanPhotoRow).filter(p => p && !p.task && posters.has(p.owner));
+  sharedVideos = (vd.error ? [] : vd.data || []).map(cleanVideoRow).filter(v => v && posters.has(v.owner));
+}
+const posterName = o => { const x = posters.get(o); return x ? (x.family || x.name || '함께하는 가정') : ''; };
+const anyPhoto = id => getPhoto(id) || sharedRows.find(p => p.id === id) || null;
+const anyVideo = id => videoRows.find(v => v.id === id) || sharedVideos.find(v => v.id === id) || null;
 async function photoURL(id){
   if (urlCache.has(id)) return urlCache.get(id);
-  const p = getPhoto(id); if (!p) return '';
+  const p = anyPhoto(id); if (!p) return '';
   const { data } = await sb.storage.from('photos').createSignedUrl(p.path, 3600);
   const u = data ? data.signedUrl : ''; urlCache.set(id, u); return u;
 }
 async function delPhoto(id){
-  const p = getPhoto(id); if (!p) return;
+  const p = anyPhoto(id); if (!p) return;
   await sb.storage.from('photos').remove([p.path]);
   await sb.from('photos').delete().eq('id', id);
-  photoRows = photoRows.filter(x => x.id !== id); urlCache.delete(id);
+  photoRows = photoRows.filter(x => x.id !== id); sharedRows = sharedRows.filter(x => x.id !== id); urlCache.delete(id);
   if (typeof dropUpKey === 'function') dropUpKey(id);
 }
 // 사진을 1600px 이하 JPEG로 줄여서 올림
@@ -1644,7 +1681,7 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','
 /* R12.1 보안(review-r12 M1): 버튼 동작을 onclick="함수('값')" 글자로 조립하지 않아요.
    on('함수', 값…)이 data-on·data-a(JSON, esc)를 붙이고, 아래 위임 처리기가 허용된 함수만 불러요.
    값 자리의 '$v' = 입력칸 값(체크칸은 checked) · '$e' = 이벤트. */
-const ACTS = new Set(['pickKid','approve','upload','uncheck','openPhoto','tMark','tUnmark','tNoteDel','toggleEvent','delEvent','togglePick','logGoal','delGoal','redeem','rpSet','rpChoosePhotos','saveCap','removePhoto','renameKid','removeKid','removeReward','setTask','setTaskKids','toggleDay','viewFamily','delNotice','admSet','setMember','openMember','adminResetMail','albTab','movePhoto','openVideo','removeVideo','moveVideo','addVideo']);
+const ACTS = new Set(['pickKid','approve','upload','uncheck','openPhoto','tMark','tUnmark','tNoteDel','toggleEvent','delEvent','togglePick','logGoal','delGoal','redeem','rpSet','rpChoosePhotos','saveCap','removePhoto','renameKid','removeKid','removeReward','setTask','setTaskKids','toggleDay','viewFamily','delNotice','admSet','setMember','openMember','adminResetMail','albTab','movePhoto','openVideo','removeVideo','moveVideo','addVideo','albNav']);
 const on = (fn, ...a) => ` data-on="${esc(fn)}" data-a="${esc(JSON.stringify(a))}"`;
 const onChg = (fn, ...a) => ` data-chg="${esc(fn)}" data-a="${esc(JSON.stringify(a))}"`;
 function runAct(el, name, ev){
@@ -2093,7 +2130,7 @@ async function logout(){
 }
 
 async function loadSession(session){
-  me = null; S = null; viewOwner = null; viewRole = null; TM = new Map(); TN = []; photoRows = []; videoRows = []; urlCache.clear();
+  me = null; S = null; viewOwner = null; viewRole = null; TM = new Map(); TN = []; photoRows = []; videoRows = []; sharedRows = []; sharedVideos = []; posters = new Map(); srvR15 = null; urlCache.clear();
   if (session) {
     const { data } = await sb.from('profiles').select('*').eq('id', session.user.id).single();
     me = data || { id: session.user.id, email: session.user.email, role:'member', status:'pending' };
@@ -2110,6 +2147,7 @@ async function openFamily(owner){
     S = normalize(blankState(def.data && def.data.value)); await sb.from('family_state').upsert({ owner, state: S });
   } else S = blankState();
   urlCache.clear(); await Promise.all([loadPhotoRows(), loadVideoRows()]);   // R13: 사진·영상 줄을 함께 불러요
+  await loadSharedAlbum();   // R15: 다른 가정 사진첩 (영상 표가 있는지 안 뒤라서 순서대로)
   await loadTeacher(owner, owner === me.id ? me.role : viewRole);   // R12
 }
 
@@ -2893,17 +2931,23 @@ function albTab(k){
   alb.tab = k === 'all' || okAlbum(k) ? k : 'all'; renderAlbum();
   const b = document.querySelector(`#albTabs [data-tab="${alb.tab}"]`); if (b) b.focus();
 }
+// R15: 아이 이름은 우리 가정 줄에만 붙여요(아이 id 'k1' 같은 건 가정마다 겹칠 수 있어요) · 함께 보는 사진첩이면 올린 가정 이름을 붙여요
+const ownRow = x => !!x && x.owner === viewOwner;
+const rowKid = x => ownRow(x) ? S.kids.find(k => k.id === x.kid) || null : null;
+const posterTag = x => srvR15 === true ? `<span class="alb-tag alb-who">${esc(ownRow(x) ? (readOnly() ? viewName || '이 가정' : '우리 가정') : posterName(x.owner))}</span>` : '';
+const posterLabel = x => srvR15 === true ? ' · 올린 가정 ' + (ownRow(x) ? (readOnly() ? viewName || '이 가정' : '우리 가정') : posterName(x.owner)) : '';
 function videoCard(v){
-  const kd = S.kids.find(x => x.id === v.kid), t = v.title || '제목 없는 영상';
-  return `<div class="ph vd" role="button" tabindex="0" aria-label="영상 보기 · ${esc(t)} · ${esc(albName(v))}${kd ? ' · ' + esc(kd.name) : ''}${v.date ? ' · ' + esc(v.date) : ''}"${on('openVideo', v.id)}><img src="${esc(ytThumb(v.youtube_id))}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer"><span class="vd-play" aria-hidden="true"></span><div class="cap"><b>${esc(t)}</b><span class="alb-tag">${esc(albName(v))}</span><br><span class="muted">${kd ? esc(kd.name) + ' · ' : ''}${esc(v.date)}</span></div></div>`;
+  const kd = rowKid(v), t = v.title || '제목 없는 영상';
+  return `<div class="ph vd" role="button" tabindex="0" aria-label="영상 보기 · ${esc(t)} · ${esc(albName(v))}${kd ? ' · ' + esc(kd.name) : ''}${v.date ? ' · ' + esc(v.date) : ''}${esc(posterLabel(v))}"${on('openVideo', v.id)}><img src="${esc(ytThumb(v.youtube_id))}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer"><span class="vd-play" aria-hidden="true"></span><div class="cap"><b>${esc(t)}</b><span class="alb-tag">${esc(albName(v))}</span>${posterTag(v)}<br><span class="muted">${kd ? esc(kd.name) + ' · ' : ''}${esc(v.date)}</span></div></div>`;
 }
 async function renderAlbum(){
   const r13 = srvR13 === true;
   if (!r13) alb.tab = 'all';
   $('fKid').innerHTML = kidOptions(true, $('fKid').value || 'all');
   const fk = $('fKid').value || 'all', fm = $('fMonth').value;
-  const all = albumPhotos(), vAll = r13 ? videoRows : [];
-  const inTab = x => alb.tab === 'all' || albOf(x) === alb.tab, keep = x => (fk === 'all' || x.kid === fk) && (!fm || String(x.date).startsWith(fm));
+  const byAt = (a, b) => (b.at || 0) - (a.at || 0), byMade = (a, b) => (a.created_at < b.created_at ? 1 : a.created_at > b.created_at ? -1 : 0);
+  const all = albumPhotos().concat(srvR15 === true ? sharedRows : []).sort(byAt), vAll = r13 ? videoRows.concat(srvR15 === true ? sharedVideos : []).sort(byMade) : [];   // R15: 다른 가정 것도 함께
+  const inTab = x => alb.tab === 'all' || albOf(x) === alb.tab, keep = x => (fk === 'all' || (ownRow(x) && x.kid === fk)) && (!fm || String(x.date).startsWith(fm));   // R15: 아이 고르기는 우리 가정 줄에만
   const cnt = k => [...all, ...vAll].filter(x => k === 'all' || albOf(x) === k).length;
   $('albTabs').hidden = !r13;
   if (r13) $('albTabs').innerHTML = ['all', ...ALBUM_KEYS].map(k => `<button type="button" data-tab="${k}" aria-pressed="${alb.tab === k}"${on('albTab', k)}>${k === 'all' ? '전체' : ALBUMS[k]}<span class="alb-n">${cnt(k)}</span></button>`).join('');
@@ -2911,6 +2955,7 @@ async function renderAlbum(){
   $('albUpBtn').hidden = readOnly();
   $('albNote').innerHTML = srvR13 === false ? '앨범 나누기와 영상 링크는 관리자가 서버에 R13 설정(r13_album.sql)을 적용한 뒤에 쓸 수 있어요. 지금은 사진을 모두 한곳에 보여 줘요.'
     : r13 && !readOnly() ? '아이 영상은 유튜브에서 <b>「일부 공개」</b>로 올리면 링크를 아는 사람만 볼 수 있어요.' : '';
+  if (srvR15 === true) $('albNote').innerHTML = '사진첩은 <b>승인된 모든 회원이 함께</b> 봐요. 사진마다 올린 가정 이름이 붙어요. 할 일 확인 사진은 우리 가정만 봐요.' + ($('albNote').innerHTML ? '<br>' + $('albNote').innerHTML : '');
   const ps = all.filter(p => inTab(p) && keep(p)), vs = vAll.filter(v => inTab(v) && keep(v));
   if (!ps.length && !vs.length) {
     const filtered = fk !== 'all' || !!fm;
@@ -2922,10 +2967,12 @@ async function renderAlbum(){
   let html = '';
   if (vs.length) html += `<div class="month-h">영상 <span class="muted" style="font-family:var(--sans);font-size:13px">${vs.length}개</span></div><div class="grid photos">${vs.map(videoCard).join('')}</div>`;
   const byMonth = {}; ps.forEach(p => (byMonth[String(p.date).slice(0,7)] = byMonth[String(p.date).slice(0,7)] || []).push(p));
+  alb.seq = [];   // R15: 크게 보기에서 이전·다음으로 넘길 순서 (화면에 보이는 순서 그대로)
   for (const [m, list] of Object.entries(byMonth)) {
+    alb.seq.push(...list.map(p => p.id));
     html += `<div class="month-h">${m.replace('-','년 ')}월 <span class="muted" style="font-family:var(--sans);font-size:13px">${list.length}장</span></div><div class="grid photos">`;
-    html += list.map(p => { const kd = S.kids.find(x => x.id === p.kid), an = r13 ? albName(p) : '사진';
-      return `<div class="ph" role="button" tabindex="0" aria-label="${esc(an)} 사진 크게 보기 · ${kd?esc(kd.name)+' · ':''}${esc(p.date)}"${on('openPhoto', p.id)}><img data-photo="${esc(p.id)}" alt="${esc(p.caption || an + ' 사진')}" loading="lazy" decoding="async"><div class="cap"><b>${kd?esc(kd.name):''}</b>${r13 ? `<span class="alb-tag">${esc(an)}</span>` : ''}<br><span class="muted">${esc(p.date)}${p.caption?' · '+esc(p.caption):''}</span></div></div>`; }).join('');
+    html += list.map(p => { const kd = rowKid(p), an = r13 ? albName(p) : '사진';
+      return `<div class="ph" role="button" tabindex="0" aria-label="${esc(an)} 사진 크게 보기 · ${kd?esc(kd.name)+' · ':''}${esc(p.date)}${esc(posterLabel(p))}"${on('openPhoto', p.id)}><img data-photo="${esc(p.id)}" alt="${esc(p.caption || an + ' 사진')}" loading="lazy" decoding="async"><div class="cap"><b>${kd?esc(kd.name):''}</b>${r13 ? `<span class="alb-tag">${esc(an)}</span>` : ''}${posterTag(p)}<br><span class="muted">${esc(p.date)}${p.caption?' · '+esc(p.caption):''}</span></div></div>`; }).join('');
     html += '</div>';
   }
   $('albumBody').innerHTML = html;
@@ -2944,30 +2991,31 @@ async function albMoveCommon(x, table, what){
   x.album = to; closeModal(); route(); toast(`‘${ALBUMS[to]}’ 앨범으로 옮겼어요`);
 }
 function movePhoto(id){ const p = getPhoto(id); if (isAlbumPhoto(p)) return albMoveCommon(p, 'photos', '사진'); }
-function moveVideo(id){ return albMoveCommon(videoRows.find(v => v.id === id), 'videos', '영상'); }
+function moveVideo(id){ return albMoveCommon(videoRows.find(v => v.id === id), 'videos', '영상'); }   // R15: 옮기기는 우리 가정 것만
 function openVideo(id){
-  const v = videoRows.find(x => x.id === id); if (!v || !YT_RE.test(v.youtube_id)) return;
+  const v = anyVideo(id); if (!v || !YT_RE.test(v.youtube_id)) return;
+  const mine = ownRow(v);   // R15: 다른 가정 영상은 보기만 (지우기는 관리자만)
   music.held = true; musicSync();   // R14: 영상 소리와 겹치지 않게 배경음악은 잠깐 쉬어요
-  const kd = S.kids.find(x => x.id === v.kid), t = v.title || '제목 없는 영상';
+  const kd = rowKid(v), t = v.title || '제목 없는 영상';
   // R13.1(review-r13 M1): 키보드로도 재생 — 창을 열면 초점이 재생 틀로 가고, Tab 순서는 닫기 → 재생 틀(안의 버튼들) → 앨범·지우기 → 다시 닫기.
   //   재생 틀 안에서는 Esc 가 이 앱에 오지 않아요(다른 사이트 틀) → Shift+Tab 한 번이면 '닫기'에 가요.
   $('modalBox').innerHTML = `<div class="vd-top"><span class="tag">${esc(albName(v))}</span><b class="vd-t">${esc(t)}</b><button class="btn sm" id="vdClose" onclick="closeModal()">닫기</button></div>
     <div class="vd-frame"><iframe src="https://www.youtube-nocookie.com/embed/${v.youtube_id}?rel=0" title="${esc(t)} · 유튜브 영상" allow="accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin" aria-describedby="vdKeyHint"></iframe></div>
     <p class="vd-hint" id="vdKeyHint">키보드: Tab 한 번이면 영상의 ‘재생’ 버튼이에요(Enter). 영상 안에서는 Esc 대신 Shift+Tab 으로 ‘닫기’에 가요.</p>
     <div style="display:flex;gap:10px;align-items:center;margin-top:8px;flex-wrap:wrap">
-      <span class="muted" style="flex:1 1 150px;white-space:nowrap">${kd ? esc(kd.name) + ' · ' : ''}${esc(v.date)}</span>
-      ${albMoveHTML(v, 'moveVideo')}
-      ${(!readOnly() || isAdmin()) ? `<button class="btn sm"${on('removeVideo', v.id)}>영상 지우기</button>` : ''}
+      <span class="muted" style="flex:1 1 150px;white-space:nowrap">${kd ? esc(kd.name) + ' · ' : ''}${esc(v.date)}${esc(posterLabel(v))}</span>
+      ${mine ? albMoveHTML(v, 'moveVideo') : ''}
+      ${(mine && !readOnly()) || isAdmin() ? `<button class="btn sm"${on('removeVideo', v.id)}>영상 지우기</button>` : ''}
     </div>`;
   modalOpen('영상 보기 · ' + t, false);
   $('modalBox').querySelector('iframe').focus();
 }
 async function removeVideo(id){
-  const v = videoRows.find(x => x.id === id); if (!v || (readOnly() && !isAdmin())) return;
+  const v = anyVideo(id); if (!v || ((readOnly() || !ownRow(v)) && !isAdmin())) return;   // R15: 다른 가정 영상은 관리자만
   if (!await parentGate({ title:'영상 지우기', msg:'사진첩에서 이 영상 링크를 지울까요? 유튜브에 올린 영상은 그대로 남아요.', ask:true, ok:'지우기' })) return;
   const { error } = await sb.from('videos').delete().eq('id', id);
   if (error) { toast('지우지 못했어요. 인터넷 연결을 확인해 주세요.'); return; }
-  videoRows = videoRows.filter(x => x.id !== id); closeModal(); route(); toast('영상 링크를 지웠어요');
+  videoRows = videoRows.filter(x => x.id !== id); sharedVideos = sharedVideos.filter(x => x.id !== id); closeModal(); route(); toast('영상 링크를 지웠어요');
 }
 function addVideo(){
   if (guard()) return;
@@ -2998,23 +3046,54 @@ function addVideo(){
   $('dlgBox').querySelector('[data-x]').onclick = () => dlgHide();
   $('vdUrl').addEventListener('input', () => { $('vdErr').textContent = ''; $('vdUrl').removeAttribute('aria-invalid'); });
 }
-async function openPhoto(id){
-  const p = getPhoto(id); if (!p) return;
-  const t = S.tasks.find(x => x.id === p.task), kd = S.kids.find(x => x.id === p.kid);
+// R15 크게 보기 넘기기: 사진첩에서 연 사진이면 이전·다음 버튼, 「3 / 12」 표시, ←·→ 키, 밀어 넘기기(끝에서는 멈춰요 · 처음으로 돌아가지 않아요)
+const albView = { token:0 };
+async function openPhoto(id, dir){
+  const p = anyPhoto(id); if (!p) return;
+  const tok = ++albView.token;
+  const mine = ownRow(p);   // R15: 다른 가정 사진은 보기만 (메모·옮기기 없음 · 지우기는 관리자만)
+  const t = mine ? S.tasks.find(x => x.id === p.task) : null, kd = rowKid(p);
   const an = !isAlbumPhoto(p) ? '' : srvR13 === true ? albName(p) : '사진첩 사진';   // R13 · R13.1 지운 과제 사진 포함
-  $('modalBox').innerHTML = `<img src="${await photoURL(id)}" alt="${esc(t ? t.name : an)} 사진${kd ? ' · ' + esc(kd.name) : ''} · ${esc(p.date)}">
+  const seq = lastRoute === 'album' && Array.isArray(alb.seq) ? alb.seq : [], i = seq.indexOf(id), nav = i >= 0 && seq.length > 1;
+  const url = await photoURL(id);
+  if (tok !== albView.token) return;   // 그 사이 다른 사진을 열었으면 이 그림은 버려요
+  const navHTML = nav ? `<div class="pv-nav"><button type="button" class="btn pv-btn" id="pvPrev" aria-label="이전 사진"${i === 0 ? ' disabled' : ''}${on('albNav', -1)}>‹</button><span class="pv-count" id="pvCount" aria-live="polite">${i + 1} / ${seq.length}</span><button type="button" class="btn pv-btn" id="pvNext" aria-label="다음 사진"${i === seq.length - 1 ? ' disabled' : ''}${on('albNav', 1)}>›</button></div>` : '';
+  $('modalBox').innerHTML = `${navHTML}<img id="pvImg" data-id="${esc(id)}" src="${url}" alt="${esc(t ? t.name : an)} 사진${kd ? ' · ' + esc(kd.name) : ''} · ${esc(p.date)}${esc(posterLabel(p))}">
     <div style="display:flex;gap:10px;align-items:center;margin-top:12px;flex-wrap:wrap">
-      <span class="tag">${t ? `<b>${AREAS[t.area].hanja}</b>${esc(t.name)}` : esc(an || '사진')}</span><span class="muted">${kd?esc(kd.name):''} · ${esc(p.date)}</span>
-      ${readOnly() ? `<span class="muted" style="flex:1">${esc(p.caption||'')}</span>` : `<input type="text" id="capIn" value="${esc(p.caption||'')}" placeholder="한 줄 메모" aria-label="사진 한 줄 메모" style="flex:1;min-width:200px">
+      <span class="tag">${t ? `<b>${AREAS[t.area].hanja}</b>${esc(t.name)}` : esc(an || '사진')}</span><span class="muted">${kd?esc(kd.name):''} · ${esc(p.date)}${esc(posterLabel(p))}</span>
+      ${readOnly() || !mine ? `<span class="muted" style="flex:1">${esc(p.caption||'')}</span>` : `<input type="text" id="capIn" value="${esc(p.caption||'')}" placeholder="한 줄 메모" aria-label="사진 한 줄 메모" style="flex:1;min-width:200px">
       <button class="btn sm gold"${on('saveCap', id)}>메모 저장</button>`}
-      ${isAlbumPhoto(p) ? albMoveHTML(p, 'movePhoto') : ''}
-      ${(!readOnly() || isAdmin()) ? `<button class="btn sm"${on('removePhoto', id)}>사진 삭제</button>` : ''}
+      ${mine && isAlbumPhoto(p) ? albMoveHTML(p, 'movePhoto') : ''}
+      ${(mine && !readOnly()) || isAdmin() ? `<button class="btn sm"${on('removePhoto', id)}>사진 삭제</button>` : ''}
       <button class="btn sm" onclick="closeModal()">닫기</button>
     </div>`;
-  modalOpen('사진 크게 보기', true);
+  modalOpen(nav ? `사진 크게 보기 · ${i + 1} / ${seq.length}` : '사진 크게 보기', !dir);
+  if (dir) {   // 넘긴 뒤에도 누른 쪽 버튼에 초점 (끝이라 꺼졌으면 반대쪽 → 닫기)
+    const ok = b => b && !b.disabled ? b : null;
+    (ok($(dir < 0 ? 'pvPrev' : 'pvNext')) || ok($(dir < 0 ? 'pvNext' : 'pvPrev')) || $('modalBox').querySelector('button[onclick="closeModal()"]')).focus();
+  }
+  if (nav && i + 1 < seq.length) photoURL(seq[i + 1]).then(u => { if (u) { const im = new Image(); im.src = u; } });   // 다음 사진 미리 받아 두기
 }
-async function saveCap(id){ const cap = $('capIn').value.trim(); await sb.from('photos').update({ caption:cap }).eq('id', id); const p = getPhoto(id); if (p) p.caption = cap; toast('메모를 저장했어요'); closeModal(); route(); }
+function albNav(d){
+  const im = $('pvImg'); if (!im || lastRoute !== 'album' || !$('modal').classList.contains('on')) return;
+  const seq = alb.seq || [], i = seq.indexOf(im.dataset.id), j = i + (d < 0 ? -1 : 1);
+  if (i < 0 || j < 0 || j >= seq.length) return;
+  openPhoto(seq[j], d < 0 ? -1 : 1);
+}
+$('modal').addEventListener('keydown', e => {
+  if ((e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') || !$('pvImg') || /^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName)) return;
+  e.preventDefault(); albNav(e.key === 'ArrowLeft' ? -1 : 1);
+});
+const swipe = { x:0, y:0, on:false };
+$('modal').addEventListener('touchstart', e => { if (!$('pvImg') || e.touches.length !== 1) { swipe.on = false; return; } swipe.on = true; swipe.x = e.touches[0].clientX; swipe.y = e.touches[0].clientY; }, { passive:true });
+$('modal').addEventListener('touchend', e => {
+  if (!swipe.on || !$('pvImg')) return; swipe.on = false;
+  const t = e.changedTouches[0], dx = t.clientX - swipe.x, dy = t.clientY - swipe.y;
+  if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy)) albNav(dx < 0 ? 1 : -1);   // 왼쪽으로 밀면 다음 사진
+}, { passive:true });
+async function saveCap(id){ if (!getPhoto(id)) return; const cap = $('capIn').value.trim(); await sb.from('photos').update({ caption:cap }).eq('id', id); const p = getPhoto(id); if (p) p.caption = cap; toast('메모를 저장했어요'); closeModal(); route(); }
 async function removePhoto(id){
+  if (!getPhoto(id) && !isAdmin()) return;   // R15: 다른 가정 사진은 관리자만 지워요
   const pp = getPhoto(id);   // R13.1(review-r13 S1): 체크가 걸린 과제 사진일 때만 '체크도 취소' 안내
   if (!await parentGate({ title:'사진 삭제', msg:'이 사진을 삭제할까요?' + (pp && pp.task && !photoRows.some(x => x.id !== id && x.date === pp.date && x.kid === pp.kid && x.task === pp.task) ? ' 이 사진으로 한 체크도 함께 취소돼요.' : ''), ask:true, ok:'삭제하기' })) return;
   if (!readOnly()) {
@@ -3039,6 +3118,7 @@ function modalOpen(label, focusFirst){
   if (focusFirst) { const f = focusables($('modalBox')).find(e => e.tagName !== 'INPUT') || $('modalBox'); f.focus(); }
 }
 function closeModal(){
+  albView.token++;   // R15 R1(검토 F2): 아직 받는 중인 사진이 닫은 창을 다시 열지 않게
   if (!$('modal').classList.contains('on')) return;
   $('modal').classList.remove('on');
   if ($('modalBox').querySelector('iframe')) { $('modalBox').innerHTML = ''; music.held = false; musicSync(); }   // R13: 영상 창을 닫으면 재생도 멈춰요 · R14: 쉬던 배경음악은 다시 나와요
