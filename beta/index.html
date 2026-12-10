@@ -3127,7 +3127,7 @@ function closeModal(){
   $('modal').classList.remove('on');
   if ($('modalBox').querySelector('iframe')) { $('modalBox').innerHTML = ''; music.held = false; musicSync(); }   // R13: 영상 창을 닫으면 재생도 멈춰요 · R14: 쉬던 배경음악은 다시 나와요
   const p = modalPrev; modalPrev = null;
-  if (p && document.contains(p) && p.offsetParent !== null) p.focus();
+  if (p && document.contains(p) && p.offsetParent !== null) p.focus({ preventScroll:true });   // R17: 창을 닫아도 화면은 움직이지 않아요
 }
 const modalFocusables = () => { const b = $('modalBox'); return [...b.querySelectorAll('button:not([disabled]),[href],input:not([type=hidden]):not([disabled]),select,textarea,iframe,[tabindex]:not([tabindex="-1"])')].filter(e => e.offsetParent !== null); };   // R13.1: 영상 틀(iframe)도 초점 자리
 $('modal').addEventListener('keydown', e => {
@@ -3743,7 +3743,7 @@ function route(){
   if (gated || p === 'home') $('bulk').hidden = true;
   if (gated) { $('gateBody').innerHTML = gateHTML(); window.scrollTo(0, 0); observeFade(); return; }
   if (p === 'home') { observeFade(); return; }
-  if (p !== 'today') window.scrollTo(0, 0);
+  if (p !== 'today' && p !== prevRoute) window.scrollTo(0, 0);   // R17: 다른 페이지로 옮길 때만 맨 위로 — 같은 페이지에서 다시 그릴 때(앨범 옮기기·지우기, 보상 교환, 칭찬 열매, 아이 바꾸기, 설정)는 보던 자리에 있어요
   bulkMount(p);
   ({ today:renderToday, plan:renderPlan, growth:renderGrowth, report:renderReport, album:renderAlbum, more:renderMore, teach:renderTeach, admin:renderAdmin })[p]();
   refreshLockUI();
