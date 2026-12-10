@@ -1434,9 +1434,10 @@ function demoSeed(role){
     family_state: [{ owner:meId, state:mine.state, updated_at: hrs(2) }].concat(staff ? [{ owner:'demo-f2', state:other.state, updated_at: hrs(20) }, { owner:'demo-f5', state:baramState, updated_at: iso(-11) }, { owner:'demo-f4', state:blankState(), updated_at: iso(-30) }, { owner:'demo-f8', state:family('demo-f8', [{ id:'k5', name:'해', color:'#C0662E' }], { photos:false, days:3 }).state, updated_at: iso(-2) }] : []),
     // R15: 다른 가정(들꽃네) 사진·영상은 누구에게나 서버에 있어요 — 보이는지는 읽기 규칙(visible)이 정해요. 정지된 냇가네 사진첩 사진 1장은 늘 숨어야 해요.
     photos: mine.photos.concat(other.photos, [{ id:'demo-demo-f4-free1', owner:'demo-f4', path:'demo/free/leaf/naetga1.svg', date:F(day(-1)), kid:'k1', task:null, album:'me', caption:'냇가네 사진 (정지된 가정 · 보이면 안 돼요)', at:day(-1).getTime() + 9 },
-      { id:'demo-demo-f2-free9', owner:'demo-f2', path:'demo/free/bird/deul9.svg', date:F(day(-1)), kid:'k1', task:null, album:'family', caption:'들꽃네 아이 (아이 id가 우리 집 아이와 같아요)', at:day(-1).getTime() + 8 }]),
+      { id:'demo-demo-f2-free9', owner:'demo-f2', path:'demo/free/bird/deul9.svg', date:F(day(-1)), kid:'k1', task:null, album:'family', caption:'들꽃네 아이 (아이 id가 우리 집 아이와 같아요)', at:day(-1).getTime() + 8 },
+      { id:'demo-demo-f9-free1', owner:'demo-f9', path:'demo/free/bird/deul9.svg', date:F(day(-2)), kid:'k1', task:null, album:'trip', caption:'가정 이름이 우리와 같은 다른 회원의 사진', at:day(-2).getTime() + 7 }]),   // R15.1
     videos: mine.videos.concat(other.videos),   // R13 · R15
-    album_dir: [{ id:meId, name:me.name, family:me.family, status:'approved' }, { id:'demo-f2', name:'들꽃 부모', family:'들꽃네', status:'approved' }, { id:'demo-f4', name:'냇가 부모', family:'냇가네', status:'suspended' }],   // R15: album_posters·승인 확인 흉내용 (화면에는 안 나가요)
+    album_dir: [{ id:meId, name:me.name, family:me.family, status:'approved' }, { id:'demo-f2', name:'들꽃 부모', family:'들꽃네', status:'approved' }, { id:'demo-f4', name:'냇가 부모', family:'냇가네', status:'suspended' }, { id:'demo-f9', name:'체험 큰아이', family:'체험 가정', status:'approved' }],   // R15.1: 가정 이름이 우리와 같은 다른 회원   // R15: album_posters·승인 확인 흉내용 (화면에는 안 나가요)
     // R12 교사 기록 (체험 학습자 화면에서 보이도록 오늘 멘트 1개·열매 1개)
     teacher_marks: role === 'learner' ? [{ id:1, learner:meId, kid:'k1', day:F(today), task:mine.state.tasks.find(t => t.on).id, kind:'fruit', teacher:'demo-t1' }, { id:2, learner:meId, kid:'k1', day:F(today), task:mine.state.tasks.find(t => t.on).id, kind:'check', teacher:'demo-t1' }] : [],
     teacher_notes: role === 'learner' ? [{ id:1, learner:meId, kid:'k1', day:F(today), body:'하늘아, 오늘 큐티 정리가 정말 꼼꼼했어요. 내일도 기대할게요!', teacher:'demo-t1', created_at: hrs(1) }] : [],
@@ -1628,7 +1629,7 @@ async function loadSharedAlbum(){
   sharedRows = (ph.error ? [] : ph.data || []).map(cleanPhotoRow).filter(p => p && !p.task && posters.has(p.owner));
   sharedVideos = (vd.error ? [] : vd.data || []).map(cleanVideoRow).filter(v => v && posters.has(v.owner));
 }
-const posterName = o => { const x = posters.get(o); return x ? (x.family || x.name || '함께하는 가정') : ''; };
+const posterName = o => { const x = posters.get(o); return x ? ([x.family, x.name].filter(Boolean).join(' · ') || '함께하는 가정') : ''; };   // R15.1: 가정 이름이 같아도 누가 올렸는지 보이게 (가정 · 올린 사람)
 const anyPhoto = id => getPhoto(id) || sharedRows.find(p => p.id === id) || null;
 const anyVideo = id => videoRows.find(v => v.id === id) || sharedVideos.find(v => v.id === id) || null;
 async function photoURL(id){
