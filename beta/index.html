@@ -1093,7 +1093,8 @@ body.guest #nav a.guest-only,body.guest #bnav a.guest-only{display:inline-block}
         <p class="muted" style="font-size:13px;margin:4px 0 8px">부모님이 사진을 확인하면 열매 1개, 하루를 모두 마치면 보너스 열매 2개가 맺혀요.</p>
         <div id="pointBox" style="margin:6px 0 10px"></div>
         <div id="rewardList"></div>
-        <div style="display:flex;gap:8px;margin-top:10px"><input type="text" id="rwName" placeholder="보상 (예: 주말 영화)"><input type="number" id="rwCost" placeholder="열매" style="width:90px" min="1"><button class="btn" onclick="addReward()">추가</button></div>
+        <p class="muted" id="rwNote" style="font-size:13px;margin-top:8px" hidden></p>
+        <div id="rwAdd" style="display:flex;gap:8px;margin-top:10px"><input type="text" id="rwName" placeholder="보상 (예: 주말 영화)"><input type="number" id="rwCost" placeholder="열매" style="width:90px" min="1"><button class="btn" onclick="addReward()">추가</button></div>
       </div>
       <div class="panel fade" style="grid-column:1/-1">
         <h4>매일 할 일 편집</h4>
@@ -1255,6 +1256,7 @@ function demoBackend(role){
       // R13: r13_album.sql 전 서버 흉내 (videos 표 없음 · photos.album 칸 없음)
       if (demoNoR13 && this.t === 'videos') return { data:null, error:{ code:'42P01', message:'relation "public.videos" does not exist' } };
       if (demoNoR13 && this.t === 'photos' && (/album/.test(this.cols || '') || [].concat(this.val || []).some(v => v && typeof v === 'object' && 'album' in v))) return { data:null, error:{ code:'42703', message:'column photos.album does not exist' } };
+      if (this.t === 'settings' && this.op !== 'select' && role !== 'admin') return { data:null, error:{ code:'42501', message:'new row violates row-level security policy for table "settings"' } };   // R18: 서버처럼 settings 쓰기는 관리자만
       const rows = D()[this.t] = D()[this.t] || [], key = keyOf[this.t] || 'id';
       const hit = r => this.f.every(([k, v, op]) => op === 'neq' ? r[k] !== v : op === 'is' ? (v === null ? r[k] == null : r[k] === v) : r[k] === v);
       if (this.op === 'insert' || this.op === 'upsert') {
@@ -1445,7 +1447,7 @@ function demoSeed(role){
     teacher_notes: role === 'learner' ? [{ id:1, learner:meId, kid:'k1', day:F(today), body:'하늘아, 오늘 큐티 정리가 정말 꼼꼼했어요. 내일도 기대할게요!', teacher:'demo-t1', created_at: hrs(1) }] : [],
     notify_log,
     notices: [{ id:1, title:'체험 모드에 오신 것을 환영해요', body:'여기 있는 아이와 기록은 모두 지어낸 체험용이에요. 마음껏 눌러 보세요. 새로고침하면 처음 모습으로 돌아가요.', author:meId, created_at: iso(-1) }],
-    settings: []
+    settings: new URLSearchParams(location.search).get('rw') === 'none' ? [] : [{ key:'rewards', value:[{ id:'s1', name:'주말 가족 영화', cost:20 }, { id:'s2', name:'좋아하는 간식', cost:8 }, { id:'s3', name:'숲속 캠핑 하루', cost:60 }, { id:'s4', name:'가족 소풍', cost:30 }] }]   // R18: 관리자가 정한 공통 보상 (?rw=none → 아직 없는 서버)
   };
 }
 /* R13 체험용 영상 미리보기: 바깥 사이트(유튜브 썸네일)를 부르지 않고 코드로 그린 카드 */
@@ -1565,6 +1567,26 @@ async function loadTeacher(owner, role){
 // 화면에 보일 체크 = 가정이 한 체크 + 선생님 확인
 function chk(key){ const c = S.checks[key], t = TM.get(key); if (!t) return c; return { ...(c || {}), ok: !!((c && c.ok) || t.fruit), byTeacher: t }; }
 const tFruits = kidId => { let n = 0; TM.forEach((o, k) => { if (o.fruit && k.split('|')[1] === kidId) n++; }); return n; };
+
+/* R18 공통 보상 — 관리자가 정한 보상 목록(settings 'rewards')을 모든 가정이 함께 써요. 오너 지시(2026-12-10): '관리자가 내용을 바꾸면 회원들도 변경되게' · '관리자 목록으로 통일'
+   서버에 공통 목록이 아직 없으면 지금처럼 각 가정 목록을 써요. 관리자가 처음 들어오면 관리자 가정의 보상 목록을 공통 목록으로 올려요. */
+let SR = null;
+const rewards = () => SR || (S ? S.rewards : []);
+const normRewards = v => Array.isArray(v) ? v.filter(r => r && r.id != null && r.name).map(r => ({ id:String(r.id), name:String(r.name), cost:Math.max(1, Math.min(100000, parseInt(r.cost, 10) || 1)) })) : null;
+async function saveSharedRewards(list){
+  const { error } = await sb.from('settings').upsert({ key:'rewards', value:list });
+  if (error) { toast('보상을 저장하지 못했어요. 인터넷 연결을 확인해 주세요.'); return false; }
+  SR = list; S.rewards = list.map(r => ({ ...r })); save(); return true;   // 관리자 가정 목록도 같게 (공통 목록이 사라져도 같은 보상)
+}
+async function loadSharedRewards(){
+  SR = null;
+  try {
+    const { data, error } = await sb.from('settings').select('value').eq('key', 'rewards').maybeSingle();
+    if (error) return;
+    SR = data ? normRewards(data.value) : null;
+    if (!SR && isAdmin() && !readOnly() && S && S.rewards.length) await saveSharedRewards(normRewards(S.rewards));
+  } catch(e) { SR = null; }
+}
 
 let saveTimer = null;
 function save(){
@@ -2152,6 +2174,7 @@ async function openFamily(owner){
   urlCache.clear(); await Promise.all([loadPhotoRows(), loadVideoRows()]);   // R13: 사진·영상 줄을 함께 불러요
   await loadSharedAlbum();   // R15: 다른 가정 사진첩 (영상 표가 있는지 안 뒤라서 순서대로)
   await loadTeacher(owner, owner === me.id ? me.role : viewRole);   // R12
+  await loadSharedRewards();   // R18: 관리자가 정한 공통 보상
 }
 
 /* ========== 문 앞 화면 ========== */
@@ -2610,7 +2633,7 @@ function renderGrowth(){
       + `<b translate="no">${A.hanja}</b><span>${A.name} ${per[a]}/${cap[a]}</span><small>${fr ? `<i class="fruit"></i>7일 열매 ${fr}` : '7일 열매 0'}</small></li>`;
   }).join('');
   const wk = Object.values(fruit).reduce((a, b) => a + b, 0), spent = S.spent[k.id] || 0;
-  $('growthBasket').innerHTML = basketHTML(k) + (S.rewards.length ? `<div class="bk-list"><h5>보상 목록</h5>${[...S.rewards].sort((a, b) => a.cost - b.cost).map(r => { const n = pts(k.id), okR = n >= r.cost;
+  $('growthBasket').innerHTML = basketHTML(k) + (rewards().length ? `<div class="bk-list"><h5>보상 목록</h5>${[...rewards()].sort((a, b) => a.cost - b.cost).map(r => { const n = pts(k.id), okR = n >= r.cost;
       return `<div class="reward"><span>${esc(r.name)} <span class="muted">· 열매 ${r.cost}</span><span class="rw-bar" aria-hidden="true"><i style="width:${Math.min(100, Math.round(100 * n / r.cost))}%"></i></span></span>${okR ? `<button class="btn sm gold"${on('redeem', r.id)}>교환</button>` : `<span class="muted" style="font-size:12px">${r.cost - n}알 남음</span>`}</div>`; }).join('')}</div>` : '')
     + `<p class="bk-foot">최근 7일 동안 맺은 열매 ${wk}개 · 지금까지 보상에 쓴 열매 ${spent}개${hasPin() ? ' · 교환은 부모 PIN으로 확인해요' : ''}</p>`;
   // 이번 달 우리 숲: 하루 = 한 그루. 많이 할수록 크게 자라고, 다 마친 날엔 열매 맺은 나무가 심겨요.
@@ -2681,7 +2704,7 @@ function drawTodayTree(k, tasks){
 // 칭찬 열매 바구니: 지금 열매 수 + 가장 가까운 다음 보상까지 남은 열매
 function basketHTML(k){
   if (!k) return '';
-  const n = pts(k.id), rs = [...S.rewards].sort((a, b) => a.cost - b.cost);
+  const n = pts(k.id), rs = [...rewards()].sort((a, b) => a.cost - b.cost);
   const next = rs.find(r => r.cost > n), can = rs.filter(r => r.cost <= n);
   const rowsCap = [6, 5, 4, 3], shown = Math.min(n, 18); let left = shown, fr = '';
   rowsCap.forEach((cap, ri) => { const m = Math.min(cap, left); left -= m; for (let j = 0; j < m; j++) { const x = 60 + (j - (m - 1) / 2) * 13, y = 40 - ri * 10.5; fr += `<circle class="fr" cx="${f1(x)}" cy="${f1(y)}" r="5.6"/>`; } });
@@ -3402,7 +3425,10 @@ function renderMore(){
   renderPinPanel();
   $('kidList').innerHTML = S.kids.length ? S.kids.map(k => `<div class="list-row"><span class="dot" style="background:${esc(k.color)}"></span><input class="grow" type="text" value="${esc(k.name)}"${onChg('renameKid', k.id, '$v')} aria-label="이름"><span class="muted" style="font-size:12px">열매 ${pts(k.id)}</span><button class="btn sm"${on('removeKid', k.id)}>삭제</button></div>`).join('') : '<div class="muted" style="font-size:13px;padding:6px 0">아래에 우리 아이 이름을 넣어 주세요.</div>';
   $('pointBox').innerHTML = basketHTML(kid());
-  $('rewardList').innerHTML = S.rewards.map(r => `<div class="reward"><span>${esc(r.name)} <span class="muted">· 열매 ${r.cost}</span></span><span style="display:flex;gap:6px"><button class="btn sm ${kid() && pts(kid().id)>=r.cost?'gold':''}"${on('redeem', r.id)}>교환</button><button class="btn sm"${on('removeReward', r.id)}>×</button></span></div>`).join('') || '<div class="muted">보상을 추가해 주세요.</div>';
+  const rwEdit = !SR || isAdmin();   // R18: 공통 보상은 관리자만 바꿔요
+  $('rwAdd').hidden = !rwEdit;
+  $('rwNote').hidden = !SR; $('rwNote').textContent = !SR ? '' : isAdmin() ? '여기서 바꾸면 모든 회원 가정의 보상 목록이 함께 바뀌어요.' : '보상 목록은 관리자가 정해요. 모든 가정이 같은 보상을 써요.';
+  $('rewardList').innerHTML = rewards().map(r => `<div class="reward"><span>${esc(r.name)} <span class="muted">· 열매 ${r.cost}</span></span><span style="display:flex;gap:6px"><button class="btn sm ${kid() && pts(kid().id)>=r.cost?'gold':''}"${on('redeem', r.id)}>교환</button>${rwEdit ? `<button class="btn sm"${on('removeReward', r.id)}>×</button>` : ''}</span></div>`).join('') || '<div class="muted">보상을 추가해 주세요.</div>';
   $('ntArea').innerHTML = areaOptions('intel');
   $('taskEditor').innerHTML = S.tasks.map(t => `<div class="list-row">
       <input type="checkbox" ${t.on?'checked':''}${onChg('setTask', t.id, 'on', '$v')} aria-label="사용">
@@ -3427,9 +3453,16 @@ function toggleDay(id, d){ if (settingsLocked()) return; const t = S.tasks.find(
 function addTask(){ if (settingsLocked()) return; const name = $('ntName').value.trim(); if (!name) return;
   S.tasks.push({ id:uid(), name, group:$('ntGroup').value.trim() || '추가 할 일', area:$('ntArea').value, hint:$('ntHint').value.trim(), on:true, kids:'all', days:ALL_DAYS });
   ['ntName','ntGroup','ntHint'].forEach(i => $(i).value=''); save(); renderMore(); toast('할 일을 추가했어요'); }
-function addReward(){ if (settingsLocked()) return; const n = $('rwName').value.trim(), c = parseInt($('rwCost').value,10); if (!n || !c) return; S.rewards.push({ id:uid(), name:n, cost:c }); $('rwName').value=''; $('rwCost').value=''; save(); renderMore(); }
-function removeReward(id){ if (settingsLocked()) return; S.rewards = S.rewards.filter(r => r.id !== id); save(); renderMore(); }
-async function redeem(id){ if (guard()) return; const r = S.rewards.find(x => x.id === id), k = kid();
+async function addReward(){ if (settingsLocked()) return; const n = $('rwName').value.trim(), c = parseInt($('rwCost').value,10); if (!n || !c) return;
+  const item = { id:uid(), name:n, cost:c };
+  if (SR) { if (!isAdmin()) { toast('보상은 관리자가 정해요'); return; } if (!await saveSharedRewards([...SR, item])) return; }   // R18
+  else { S.rewards.push(item); save(); }
+  $('rwName').value=''; $('rwCost').value=''; renderMore(); }
+async function removeReward(id){ if (settingsLocked()) return;
+  if (SR) { if (!isAdmin()) { toast('보상은 관리자가 정해요'); return; } if (!await saveSharedRewards(SR.filter(r => r.id !== id))) return; }   // R18
+  else { S.rewards = S.rewards.filter(r => r.id !== id); save(); }
+  renderMore(); }
+async function redeem(id){ if (guard()) return; const r = rewards().find(x => x.id === id), k = kid(); if (!r) return;
   if (pts(k.id) < r.cost) { toast(`열매가 ${r.cost - pts(k.id)}개 더 필요해요`); return; }
   // 보상 교환 확인을 PIN 창 안에 합쳐요 (잠겨 있으면 PIN = 확인, 열려 있으면 확인 창 하나)
   if (!await parentGate({ title:'보상 교환', msg:`<b>${esc(k.name)}</b>의 열매 <b>${r.cost}개</b>로 ‘${esc(r.name)}’${josa(r.name, '을', '를')} 바꿔요.<br>바꾼 뒤 남는 열매 ${pts(k.id) - r.cost}개`, ask:true, ok:'교환하기' })) return;
