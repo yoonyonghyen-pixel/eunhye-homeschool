@@ -917,7 +917,7 @@ body.guest #nav a.guest-only,body.guest #bnav a.guest-only{display:inline-block}
       <div class="panel"><span class="tag"><b translate="no">計</b>일정 계획</span><p class="muted">매일·매주 이어 갈 과제를 미리 심어 두고 우리 집의 하루 리듬을 만들어요.</p></div>
       <div class="panel"><span class="tag"><b translate="no">林</b>성장 나무</span><p class="muted">한 만큼 나무가 자라고 다 마친 날엔 열매가 맺혀요. 쌓인 날들이 우리 숲이 돼요.</p></div>
       <div class="panel"><span class="tag"><b translate="no">錄</b>사진첩</span><p class="muted">그림, 관찰일기, 텃밭 사진을 여러 장 한 번에 올리고 날짜마다 모아 봐요.</p></div>
-      <div class="panel"><span class="tag"><b translate="no">果</b>칭찬 열매와 보상</span><p class="muted">부모님의 칭찬이 열매로 쌓이고, 모은 열매는 가정에서 정한 보상으로 바꿔요.</p></div>
+      <div class="panel"><span class="tag"><b translate="no">果</b>칭찬 열매와 보상</span><p class="muted">부모님의 칭찬이 열매로 맺히고, 일요일부터 토요일까지 한 주 동안 모은 열매를 보상으로 바꿔요. 일요일마다 새로 시작해요.</p></div>
       <div class="panel"><span class="tag"><b translate="no">恩</b>회원제 (관리자 승인)</span><p class="muted">관리자가 확인한 가정만 들어오는, 안심하고 기록할 수 있는 숲이에요.</p></div>
     </div>
 
@@ -1034,7 +1034,7 @@ body.guest #nav a.guest-only,body.guest #bnav a.guest-only{display:inline-block}
       <div class="rp-go"><a class="btn gold" href="#report?range=week">주간 리포트</a><a class="btn" href="#report?range=month">월간 리포트</a></div>
     </div>
     <div class="stat-row" id="stats"></div>
-    <div class="panel fade" style="margin-bottom:16px"><h4 style="margin-bottom:4px">우리 아이의 일곱 그루 <span class="muted" style="font-size:12px;font-weight:400">· 최근 7일, 해낸 수/할 일 수</span></h4><ul class="app-grove" id="areaGrove"></ul><p class="grove-note">나무가 클수록, 잎이 많을수록 그 영역을 꾸준히 해냈다는 뜻이에요. <i class="fruit"></i> ‘7일 열매’는 최근 7일 동안 부모님이 확인한 기록 수예요. 바구니의 열매는 지금까지 모은 열매에서 보상으로 쓴 것을 뺀, 지금 쓸 수 있는 열매예요.</p></div>
+    <div class="panel fade" style="margin-bottom:16px"><h4 style="margin-bottom:4px">우리 아이의 일곱 그루 <span class="muted" style="font-size:12px;font-weight:400">· 최근 7일, 해낸 수/할 일 수</span></h4><ul class="app-grove" id="areaGrove"></ul><p class="grove-note">나무가 클수록, 잎이 많을수록 그 영역을 꾸준히 해냈다는 뜻이에요. <i class="fruit"></i> ‘7일 열매’는 최근 7일 동안 부모님이 확인한 기록 수예요. 바구니의 열매는 이번 주(일요일~토요일)에 받은 열매에서 보상으로 쓴 것을 뺀, 지금 쓸 수 있는 열매예요. 남은 열매는 토요일이 지나면 사라지고, 일요일에 0개부터 다시 시작해요.</p></div>
     <div class="grid growth">
       <div class="panel fade"><h4 style="margin-bottom:12px">칭찬 열매 바구니</h4><div id="growthBasket"></div></div>
       <div class="panel fade"><h4 style="margin-bottom:8px">이번 달 우리 숲 <span class="muted" style="font-size:12px;font-weight:400">· 많이 해낸 날일수록 큰 나무, 다 마친 날엔 열매 맺은 나무</span></h4><svg id="constellation" class="tree-art" viewBox="0 0 420 330" style="width:100%" role="img" aria-label="이번 달 날짜별 나무"></svg></div>
@@ -1090,7 +1090,7 @@ body.guest #nav a.guest-only,body.guest #bnav a.guest-only{display:inline-block}
       </div>
       <div class="panel fade">
         <h4>칭찬 열매와 보상</h4>
-        <p class="muted" style="font-size:13px;margin:4px 0 8px">부모님이 사진을 확인하면 열매 1개, 하루를 모두 마치면 보너스 열매 2개가 맺혀요.</p>
+        <p class="muted" style="font-size:13px;margin:4px 0 8px">부모님이 사진을 확인하면 열매 1개, 하루를 모두 마치면 보너스 열매 2개가 맺혀요. 열매는 일요일부터 토요일까지 한 주 동안 쓸 수 있고, 일요일마다 0개부터 다시 시작해요.</p>
         <div id="pointBox" style="margin:6px 0 10px"></div>
         <div id="rewardList"></div>
         <p class="muted" id="rwNote" style="font-size:13px;margin-top:8px" hidden></p>
@@ -1268,7 +1268,7 @@ function demoBackend(role){
         });
         return { data:null, error:null };
       }
-      if (this.op === 'update') { rows.filter(hit).forEach(r => Object.assign(r, clone(this.val))); return { data:null, error:null }; }
+      if (this.op === 'update') { const up = rows.filter(hit); up.forEach(r => Object.assign(r, clone(this.val))); return { data: this.cols === undefined ? null : clone(up), error:null }; }   // R19: .select() 를 붙이면 바뀐 줄을 돌려줘요
       if (this.op === 'delete') { D()[this.t] = rows.filter(r => !hit(r)); return { data:null, error:null }; }
       let out = rows.filter(hit).filter(r => visible(this.t, r));
       if (this.ord) { const [k, asc] = this.ord; out = [...out].sort((a, b) => (a[k] > b[k] ? 1 : a[k] < b[k] ? -1 : 0) * (asc ? 1 : -1)); }
@@ -1302,7 +1302,7 @@ function demoBackend(role){
       if (fn === 'teacher_mark' || fn === 'teacher_unmark') {
         if (!canTeachD(a.p_learner)) return wait({ data:null, error:{ message:'학습자 가정만 돌볼 수 있어요' } });
         const tm = D().teacher_marks = D().teacher_marks || [], same = r => r.learner === a.p_learner && r.kid === a.p_kid && r.day === a.p_day && r.task === a.p_task;
-        if (fn === 'teacher_mark') (a.p_kind === 'fruit' ? ['fruit','check'] : [a.p_kind]).forEach(k => { if (!tm.some(r => same(r) && r.kind === k)) tm.push({ id:++tSeq, learner:a.p_learner, kid:a.p_kid, day:a.p_day, task:a.p_task, kind:k, teacher:meIdD }); });
+        if (fn === 'teacher_mark') (a.p_kind === 'fruit' ? ['fruit','check'] : [a.p_kind]).forEach(k => { if (!tm.some(r => same(r) && r.kind === k)) tm.push({ id:++tSeq, learner:a.p_learner, kid:a.p_kid, day:a.p_day, task:a.p_task, kind:k, teacher:meIdD, created_at:new Date().toISOString() }); });
         else D().teacher_marks = tm.filter(r => !(same(r) && (r.kind === a.p_kind || (a.p_kind === 'check' && r.kind === 'fruit'))));
         return wait({ data:null, error:null });
       }
@@ -1384,8 +1384,10 @@ function demoSeed(role){
       // 체험용 예시 영상: 실제로 공개된 유튜브 첫 영상(「Me at the zoo」, id jNQXAC9IVRw · 2026-11-30 공개 확인)을 누르면 재생돼요
       videos.push({ id:`v-${owner}-1`, owner, album:'talk', kid:kids[0].id, date:F(day(-5)), title:'체험용 예시 영상 · 발표회', youtube_id:'jNQXAC9IVRw', created_at: day(-5).toISOString() });
       videos.push({ id:`v-${owner}-2`, owner, album:'trip', kid:kids[kids.length-1].id, date:F(day(-9)), title:'체험용 예시 영상 · 나들이', youtube_id:'jNQXAC9IVRw', created_at: day(-9).toISOString() }); }
-    kids.forEach((k, i) => st.points[k.id] = [42, 27][i] || 15);   // 보기 좋은 숫자로 (보상 교환을 눌러 볼 수 있게)
-    st.spent[kids[0].id] = 8;
+    // 보기 좋은 숫자로 (보상 교환을 눌러 볼 수 있게) · R19: 최근 확인부터 42·27·15개를 이번 주에 준 열매로
+    const w = fruitWeek(); st.points = {};
+    kids.forEach((k, i) => Object.entries(st.checks).filter(([key, c]) => c.ok && key.split('|')[1] === k.id).slice(-([42, 27][i] || 15)).forEach(([, c]) => { c.w = w; }));
+    st.spent[kids[0].id] = 8; st.fruitSpent.demo = { w, k:kids[0].id, n:8 };
     const all = 'all', k2 = (kids[1] || kids[0]).id;
     st.events = [
       { id:'e1', title:'아침 큐티', time:'07:30', area:'spirit', kid:all, repeat:'daily', doneOn:{ [F(day(-1))]:true, [F(day(-2))]:true }, from:F(day(-30)) },
@@ -1511,7 +1513,7 @@ const DEFAULT_TASKS = [
 const freshTasks = list => (list || DEFAULT_TASKS).map(t => ({ on:true, kids:'all', days:ALL_DAYS, ...t }));
 function blankState(defaultTasks){
   return { kids:[], kid:null, tasks: freshTasks(defaultTasks), journal:[], checks:{}, events:[], goals:[],
-    points:{}, spent:{}, rewards:[{id:'r1',name:'주말 가족 영화',cost:20},{id:'r2',name:'좋아하는 간식',cost:8}],
+    points:{}, spent:{}, fruitBonus:{}, fruitBack:{}, fruitSpent:{}, rewards:[{id:'r1',name:'주말 가족 영화',cost:20},{id:'r2',name:'좋아하는 간식',cost:8}],
     verse:{ text:'이번 주에 함께 외울 말씀을 적어 주세요. (오른쪽 버튼)', ref:'' } };
 }
 function normalize(s){
@@ -1531,8 +1533,11 @@ function normalize(s){
     g.logs = Array.isArray(g.logs) ? g.logs.filter(l => obj(l) && okDate(l.date)) : []; });
   s.rewards = list(s.rewards); s.rewards.forEach(r => { r.name = str(r.name); r.cost = toNum(r.cost, 1, 100000, 1); });
   if (!obj(s.checks)) s.checks = {};
-  for (const [key, c] of Object.entries(s.checks)) { if (!obj(c)) { delete s.checks[key]; continue; } if (c.photo !== undefined && !okId(c.photo)) delete c.photo; c.ok = !!c.ok; }
+  for (const [key, c] of Object.entries(s.checks)) { if (!obj(c)) { delete s.checks[key]; continue; } if (c.photo !== undefined && !okId(c.photo)) delete c.photo; c.ok = !!c.ok; if (c.w !== undefined && !okDate(c.w)) delete c.w; }
   s.points = nums(s.points); s.spent = nums(s.spent);
+  const weeks = v => { const o = {}; if (obj(v)) for (const [k, w] of Object.entries(v)) if (w === '' || okDate(w)) o[k] = w; return o; };   // R19
+  s.fruitBonus = weeks(s.fruitBonus); s.fruitBack = weeks(s.fruitBack);
+  { const o = {}; if (obj(s.fruitSpent)) for (const [id, v] of Object.entries(s.fruitSpent)) if (okId(id) && obj(v) && okDate(v.w) && okId(v.k)) o[id] = { w:v.w, k:v.k, n:toNum(v.n, 0, 1e6, 0) }; s.fruitSpent = o; }
   s.journal = Array.isArray(s.journal) ? s.journal : [];
   if (obj(s.reportNotes)) for (const [key, r] of Object.entries(s.reportNotes)) { if (typeof r === 'string') continue; if (!obj(r)) { delete s.reportNotes[key]; continue; }
     r.note = str(r.note); if (r.photos !== undefined) r.photos = Array.isArray(r.photos) ? r.photos.filter(okId) : []; }
@@ -1556,17 +1561,68 @@ let viewRole = null;   // 보고 있는 다른 가정의 등급
 const canTeach = () => !!(readOnly() && viewRole === 'learner' && (isTeacher() || isAdmin()));
 // 교사 체크·열매(teacher_marks)와 멘트(teacher_notes) — 가정 기록(family_state)과 따로 두어 서로 덮어쓰지 않아요
 let TM = new Map(), TN = [];
+/* R19: 가정을 열 때 쓰는 load… 들은 읽기만 하고 '화면 것으로 바꾸는 함수'를 돌려줘요. openFamily 가 다 모아서 한 번에 바꿔요. */
 async function loadTeacher(owner, role){
-  TM = new Map(); TN = []; if (role !== 'learner') return;
-  try {
-    const [m, n] = await Promise.all([sb.from('teacher_marks').select('kid,day,task,kind').eq('learner', owner), sb.from('teacher_notes').select('*').eq('learner', owner).order('created_at', { ascending:false }).limit(300)]);
-    ((m && m.data) || []).forEach(r => { const k = ck(r.day, r.kid, r.task), o = TM.get(k) || {}; o[r.kind] = true; TM.set(k, o); });
-    TN = (n && n.data) || [];
+  const M = new Map(); let N = [];
+  if (role === 'learner') try {
+    const [m, n] = await Promise.all([sb.from('teacher_marks').select('kid,day,task,kind,created_at').eq('learner', owner).order('created_at', { ascending:false }), sb.from('teacher_notes').select('*').eq('learner', owner).order('created_at', { ascending:false }).limit(300)]);
+    ((m && m.data) || []).forEach(r => { const k = ck(r.day, r.kid, r.task), o = M.get(k) || {}; o[r.kind] = true; if (r.kind === 'fruit') o.w = fruitWeek(Date.parse(r.created_at) || Date.parse(r.day + 'T00:00:00+09:00')); M.set(k, o); });
+    N = (n && n.data) || [];
   } catch(e) {}   // 서버에 아직 r12 표가 없으면 그냥 비워 둬요
+  return () => { TM = M; TN = N; };
 }
 // 화면에 보일 체크 = 가정이 한 체크 + 선생님 확인
 function chk(key){ const c = S.checks[key], t = TM.get(key); if (!t) return c; return { ...(c || {}), ok: !!((c && c.ok) || t.fruit), byTeacher: t }; }
-const tFruits = kidId => { let n = 0; TM.forEach((o, k) => { if (o.fruit && k.split('|')[1] === kidId) n++; }); return n; };
+const tFruits = kidId => { let n = 0; TM.forEach((o, k) => { if (o.fruit && k.split('|')[1] === kidId && fruitNow(o.w)) n++; }); return n; };
+
+/* R19 열매는 한 주씩 — 일요일 0시부터 토요일 24시까지(한국 시간) 받은 열매만 세고, 일요일마다 0개부터 다시 시작해요.
+   오너 지시(2026-12-18): '일요일부터 토요일까지 주고 나면 전에 주었던 열매는 사라지고 다시 시작되는 거지'
+   · 지우는 일은 없어요. 열매마다 '준 주'(그 주 일요일 날짜)를 적어 두고 이번 주 것만 세요. 그래서 일요일에 서버에 쓰는 것이 없고,
+     오래 열어 둔 다른 기기가 되돌릴 것도 없고, 읽기만 하는 선생님·관리자 화면에서도 같은 숫자가 나와요.
+   · S.checks[..].w = 부모님 확인 열매를 준 주 · S.fruitBonus['날짜|아이'] = 보너스를 준 주(하루에 한 번) · S.fruitSpent[교환 id] = { w:쓴 주, k:아이, n:개수 }
+     S.fruitBack['날짜|아이|할일'] = 취소한 열매를 처음 준 주. 다시 확인하면 그 주 열매로 돌아가요(지난 열매가 이번 주 열매로 바뀌지 않게). '' = R19 전 열매(취소돼 있는 동안 1개 빼고 세요)
+   · 날짜가 없는 R19 전 열매(S.points - S.spent)는 첫 주(FRUIT_START 주)까지만 세요. S.points 는 이제 바꾸지 않아요. S.spent 는 지금까지 쓴 합계예요.
+   ⚠ 실제 사이트에 올리는 날이 2026-12-26(토)을 넘기면 FRUIT_START 를 올리는 주의 일요일로 바꿔요. 안 바꾸면 전에 모은 열매가 올리자마자 0이 돼요. */
+const FRUIT_START = '2026-12-20';
+function fruitWeek(t = Date.now()){ const d = new Date(t + 9 * 3600e3); d.setUTCDate(d.getUTCDate() - d.getUTCDay()); return d.toISOString().slice(0, 10); }   // 한국 시간 그 주 일요일
+function fruitNow(w){ const now = fruitWeek(); return now <= FRUIT_START ? (w || '') <= now : w === now; }   // 지금 쓸 수 있는 주인가요 (첫 주에는 그 전 것도 함께)
+const fruitEnd = () => { const w = fruitWeek(), d = new Date((w < FRUIT_START ? FRUIT_START : w) + 'T00:00:00Z'); d.setUTCDate(d.getUTCDate() + 6); return `${d.getUTCMonth()+1}월 ${d.getUTCDate()}일 토요일`; };
+const spentDated = (st, kidId) => Object.values(st.fruitSpent).reduce((a, x) => a + (x.k === kidId ? x.n : 0), 0);
+function fruitSum(kidId){
+  let got = tFruits(kidId), spent = 0;
+  for (const [key, c] of Object.entries(S.checks)) if (c.ok && c.w && fruitNow(c.w) && key.split('|')[1] === kidId) got++;
+  for (const [key, w] of Object.entries(S.fruitBonus)) if (w && fruitNow(w) && key.split('|')[1] === kidId) got += 2;
+  for (const x of Object.values(S.fruitSpent)) if (x.k === kidId && fruitNow(x.w)) spent += x.n;
+  if (fruitNow('')) {   // R19 전 열매
+    got += S.points[kidId] || 0; spent += (S.spent[kidId] || 0) - spentDated(S, kidId);
+    for (const [key, w] of Object.entries(S.fruitBack)) if (w === '' && key.split('|')[1] === kidId && !(S.checks[key] && S.checks[key].ok)) got--;
+  }
+  return { got, spent };
+}
+// 부모님 확인 열매 1개. 지난주에 이미 준 열매를 다시 확인한 것이면 그 주로 돌려놓고 false
+function fruitGive(key){
+  const c = S.checks[key], back = S.fruitBack[key], w = back === undefined ? fruitWeek() : back;
+  c.ok = true; if (w) c.w = w;
+  return fruitNow(w);
+}
+// 체크를 지울 때: 준 주의 열매만 빠져요. R19 전에 다 마친 날은 보너스를 이미 받은 날로 적어 둬요
+function checkDrop(key){
+  const [day, k] = key.split('|'), c = S.checks[key], st = dayStats(day, k), b = day + '|' + k;
+  if (st.total && st.done === st.total && S.fruitBonus[b] === undefined) S.fruitBonus[b] = '';
+  if (c && c.ok) S.fruitBack[key] = c.w || '';
+  delete S.checks[key];
+}
+function bonusGive(day, kidId){ const b = day + '|' + kidId; if (S.fruitBonus[b] !== undefined) return false; S.fruitBonus[b] = fruitWeek(); return true; }
+// 화면을 열어 둔 채 일요일이 되면 열매 숫자만 다시 그려요 (설정에서 쓰던 글은 그대로)
+function fruitPaint(){
+  if (!S || !me || me.status !== 'approved') return;
+  if (lastRoute === 'growth') renderGrowth();
+  else if (lastRoute === 'more' && !$('moreBody').hidden) { $('pointBox').innerHTML = basketHTML(kid()); rewardListPaint(); document.querySelectorAll('#kidList [data-fk]').forEach(e => { e.textContent = `열매 ${pts(e.dataset.fk)}`; }); }
+}
+let fruitSeen = fruitWeek();
+function fruitTick(){ const w = fruitWeek(); if (w === fruitSeen) return; fruitSeen = w; fruitPaint(); }
+setInterval(fruitTick, 5000);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) fruitTick(); });
 
 /* R18 공통 보상 — 관리자가 정한 보상 목록(settings 'rewards')을 모든 가정이 함께 써요. 오너 지시(2026-12-10): '관리자가 내용을 바꾸면 회원들도 변경되게' · '관리자 목록으로 통일'
    서버에 공통 목록이 아직 없으면 지금처럼 각 가정 목록을 써요. 관리자가 처음 들어오면 관리자 가정의 보상 목록을 공통 목록으로 올려요. */
@@ -1579,31 +1635,105 @@ async function saveSharedRewards(list){
   SR = list; S.rewards = list.map(r => ({ ...r })); save(); return true;   // 관리자 가정 목록도 같게 (공통 목록이 사라져도 같은 보상)
 }
 async function loadSharedRewards(){
-  SR = null;
+  let list = null, none = false;
   try {
     const { data, error } = await sb.from('settings').select('value').eq('key', 'rewards').maybeSingle();
-    if (error) return;
-    SR = data ? normRewards(data.value) : null;
-    if (!SR && isAdmin() && !readOnly() && S && S.rewards.length) await saveSharedRewards(normRewards(S.rewards));
-  } catch(e) { SR = null; }
+    if (!error) { list = data ? normRewards(data.value) : null; none = !list; }
+  } catch(e) {}
+  return () => { SR = list; if (none && isAdmin() && !readOnly() && S.rewards.length) saveSharedRewards(normRewards(S.rewards)).then(ok => ok && route()).catch(() => {}); };   // 공통 목록이 아직 없으면 관리자 것으로 한 번 만들어요
 }
 
-let saveTimer = null;
+/* R19: 저장은 한 줄을 통째로 써요. 토요일부터 열어 둔 기기가 저장할 때 다른 기기에서 준 열매를 지우지 않게,
+   열매에 관한 칸(SYNC_KEYS)만 저장 직전에 서버 것과 합쳐요: 마지막으로 맞춘 모습(syncBases)에서 이 기기가 바꾼 것만 서버 것에 얹어요. */
+const SYNC_KEYS = ['checks','fruitBonus','fruitBack','fruitSpent'];
+const isObj = v => !!v && typeof v === 'object' && !Array.isArray(v), copyOf = o => JSON.parse(JSON.stringify(o));
+const sameVal = (a, b) => a === b || (isObj(a) && isObj(b) && Object.keys(a).length === Object.keys(b).length && Object.keys(a).every(k => k in b && sameVal(a[k], b[k])));
+function merge3(base, mine, theirs){
+  if (sameVal(mine, base)) return theirs;
+  if (sameVal(theirs, base)) return mine;
+  if (isObj(mine) && isObj(theirs)) { const o = {}; new Set([...Object.keys(theirs), ...Object.keys(mine)]).forEach(k => { const v = merge3(isObj(base) ? base[k] : undefined, mine[k], theirs[k]); if (v !== undefined) o[k] = v; }); return o; }
+  return mine;
+}
+/* 같은 열매를 두 기기에서 다른 주에 주었으면 먼저 준 주가 맞아요('' = R19 전, 가장 먼저). 지난주에 준 열매가 이번 주에 또 생기지 않게요.
+   다른 기기에서 주었다가 취소한 열매(fruitBack)도 처음 준 주로 돌아가요. */
+const firstWeek = (a, b) => a === undefined ? b : b === undefined ? a : a < b ? a : b;
+function mergeFruit(base, mine, theirs){
+  const o = {}; SYNC_KEYS.forEach(k => { o[k] = copyOf(merge3(base[k], mine[k], theirs[k])); });
+  ['fruitBonus','fruitBack'].forEach(n => Object.keys(o[n]).forEach(k => { o[n][k] = firstWeek(mine[n][k], theirs[n][k]); }));
+  const given = c => c && c.ok ? c.w || '' : undefined;
+  for (const [key, c] of Object.entries(o.checks)) {
+    // 다른 기기에서 이미 확인한 걸 모르고 사진만 올렸으면 확인은 그대로예요. 이 기기에서 일부러 취소한 것(알던 확인 · 새 fruitBack)은 취소로 남아요
+    const t = theirs.checks[key], known = base.checks[key] && base.checks[key].ok;
+    if (!c.ok && t && t.ok && !known && (mine.fruitBack[key] === undefined || key in base.fruitBack)) c.ok = true;
+    if (!c.ok) delete c.w;
+  }
+  // 확인이 사라졌으면 처음 준 주를 적어 둬요: 다음 주에 다시 확인해도 새 열매가 되지 않게
+  new Set([...Object.keys(mine.checks), ...Object.keys(theirs.checks)]).forEach(key => {
+    if (o.checks[key] && o.checks[key].ok) return;
+    const t = given(theirs.checks[key]), w = t !== undefined ? t : given(mine.checks[key]) || undefined;
+    if (w !== undefined) o.fruitBack[key] = firstWeek(o.fruitBack[key], w);
+  });
+  for (const [key, c] of Object.entries(o.checks)) if (c.ok) { const w = firstWeek(firstWeek(given(mine.checks[key]), given(theirs.checks[key])), o.fruitBack[key]); if (w) c.w = w; else delete c.w; }
+  return o;
+}
+let saveTimer = null, saveRun = Promise.resolve();
+const syncBases = new WeakMap();   // 내 기록으로 불러온 것(S)만, 누구 것인지와 함께 적어 둬요. 여기 없는 기록은 저장하지 않아요(다른 가정 기록이 내 기록을 덮지 않게)
+// ours = 이 기록이 통째로 담긴 서버 줄의 시각(updated_at)들: 불러온 줄 + 이 화면이 쓴 줄. 서버 줄이 이 중 하나면 그 뒤로 다른 기기가 쓰지 않은 거예요
+function syncMark(st, owner, from = st, ours = []){ const b = { owner, ours }; SYNC_KEYS.forEach(k => { b[k] = copyOf(from[k]); }); syncBases.set(st, b); }
+const SAVE_TRIES = 5;
+let waiting = null, unsaved = null, saveN = 0;   // waiting = 0.6초를 기다리는 저장 · unsaved = 아직 서버에 닿지 않은 내 기록
+// who = 저장을 시작한 로그인(me). 로그아웃하거나 다른 회원이 들어오면 me 가 바뀌니, 보내기 직전마다 보고 그만둬요(못 보낸 기록은 unsaved 에 남아요)
+async function saveNow(who, st){
+  const owner = who.id;
+  for (let n = 0; n < SAVE_TRIES; n++) {
+    if (n) await new Promise(r => setTimeout(r, 80 * n + Math.random() * 120));
+    if (me !== who) return;
+    const { data, error: e0 } = await sb.from('family_state').select('state,updated_at').eq('owner', owner).maybeSingle();
+    if (me !== who) return;
+    if (e0) throw e0;
+    if (data && data.state && data.state.tasks) mergeServer(owner, st, normalize(data.state));
+    const out = copyOf(st), n0 = saveN, at = new Date().toISOString();
+    syncBases.get(st).ours.push(at);   // 쓰고도 답을 못 받을 수 있어서 보내기 전에 적어요
+    // 방금 읽은 뒤로 아무도 쓰지 않았을 때만 써요. 그 사이 다른 기기가 썼으면(0줄) 다시 읽고 합쳐요
+    const { data: rows, error } = data ? await sb.from('family_state').update({ state: out, updated_at: at }).eq('owner', owner).eq('updated_at', data.updated_at).select('owner')
+      : await sb.from('family_state').insert({ owner, state: out, updated_at: at });
+    if (error && !(!data && error.code === '23505')) throw error;   // 23505 = 그 사이 다른 기기가 첫 줄을 만들었어요
+    if (!error && (!data || (rows && rows.length))) { syncMark(st, owner, out, [at]); if (unsaved && unsaved.st === st && unsaved.n <= n0) unsaved = null; return; }
+  }
+  throw new Error('다른 기기와 저장이 계속 겹쳤어요');
+}
+// 예전 화면이 읽기에 실패해 빈 기록을 쓴 것: 지운 것으로 보지 않고 이 기기 기록으로 되살려요
+const blanked = (base, srv) => !srv.kids.length && !Object.keys(srv.checks).length && Object.keys(base.checks).length > 0;
+function mergeServer(owner, st, srv){
+  const base = syncBases.get(st), sums = () => S && st === S ? S.kids.map(k => [k.name, pts(k.id)]) : [], was = sums();
+  if (blanked(base, srv)) return;
+  Object.assign(st, mergeFruit(base, st, srv));
+  // 날짜 없는 옛 숫자는 이 화면이 바꾸지 않으니 서버 것을 따르고, 쓴 합계에는 합친 교환 기록을 더해요
+  st.points = srv.points; const sp = {}; new Set([...Object.keys(srv.spent), ...Object.values(st.fruitSpent).map(x => x.k)]).forEach(k => { sp[k] = (srv.spent[k] || 0) - spentDated(srv, k) + spentDated(st, k); }); st.spent = sp;
+  syncMark(st, owner, srv, base.ours);   // 저장이 실패해도 열매는 서버 것까지 맞춘 것으로 (열매 밖은 맞추지 않았으니 ours 는 그대로)
+  const now = sums(), less = now.filter(([, n], i) => n < was[i][1]);
+  if (now.join() !== was.join()) fruitPaint();   // 다른 기기에서 준 열매가 합쳐졌을 때만
+  if (less.length) toast(`다른 기기의 열매 기록과 맞췄어요 · ${less.map(([name, n]) => `${name} ${n}개`).join(', ')}`);
+}
 function save(){
-  if (readOnly() || !me || !S) return;
-  clearTimeout(saveTimer);
-  saveTimer = setTimeout(async () => {
-    const { error } = await sb.from('family_state').upsert({ owner: me.id, state: S, updated_at: new Date().toISOString() });
-    if (error) toast('저장에 실패했어요. 인터넷 연결을 확인해 주세요.');
-  }, 600);
+  const st = S; if (readOnly() || !me || !st) return;
+  const owner = me.id, mark = syncBases.get(st); if (!mark || mark.owner !== owner) return;   // 내 기록으로 불러온 것만 저장해요
+  if (waiting && waiting.st !== st) saveFlush();   // 앞서 불러온 기록의 저장이 남아 있으면 먼저 보내요
+  clearTimeout(saveTimer); waiting = { st }; unsaved = { st, owner, n: ++saveN };
+  saveTimer = setTimeout(saveFlush, 600);
+}
+function saveFlush(){
+  clearTimeout(saveTimer); if (!waiting) return;
+  const { st } = waiting, who = me; waiting = null;
+  saveRun = saveRun.then(() => saveNow(who, st)).catch(() => me === who && toast('저장에 실패했어요. 인터넷 연결을 확인해 주세요.'));
 }
 const uid = () => Math.random().toString(36).slice(2, 10) + Date.now().toString(36);
 
 /* ---- 사진 저장 (서버 보관함 · 회원만) ---- */
 const urlCache = new Map(); let photoRows = [];
-async function loadPhotoRows(){
-  const { data } = await sb.from('photos').select('*').eq('owner', viewOwner).order('at', { ascending:false });
-  photoRows = (data || []).map(cleanPhotoRow).filter(Boolean);   // R12.1: 모양이 이상한 줄은 빼요
+async function loadPhotoRows(o){
+  const { data } = await sb.from('photos').select('*').eq('owner', o).order('at', { ascending:false });
+  return () => { photoRows = (data || []).map(cleanPhotoRow).filter(Boolean); };   // R12.1: 모양이 이상한 줄은 빼요
 }
 // quiet: 여러 장 올리기에서는 토스트를 한 번에 묶어서 보여 줘요 · onStage('save'): 진행 표시용
 async function putPhoto({ id, blob, date, kid, task, caption, album = null, quiet = false, onStage = null }){
@@ -1630,28 +1760,28 @@ function checkR13(){
     .then(([a, b]) => { srvR13 = !a.error && !b.error ? true : missing(a.error) || missing(b.error) ? false : null; return srvR13; })
     .catch(() => (srvR13 = null)).finally(() => { r13Ask = null; }));
 }
-async function loadVideoRows(){
-  if (srvR13 === false) { videoRows = []; return; }   // R13 설정 전 서버라는 걸 이미 알면 다시 묻지 않아요
-  const [ok, r] = await Promise.all([checkR13(), sb.from('videos').select('*').eq('owner', viewOwner).order('created_at', { ascending:false })]);
-  videoRows = ok && r && !r.error ? (r.data || []).map(cleanVideoRow).filter(Boolean) : [];
+async function loadVideoRows(o){
+  if (srvR13 === false) return () => { videoRows = []; };   // R13 설정 전 서버라는 걸 이미 알면 다시 묻지 않아요
+  const [ok, r] = await Promise.all([checkR13(), sb.from('videos').select('*').eq('owner', o).order('created_at', { ascending:false })]);
+  return () => { videoRows = ok && r && !r.error ? (r.data || []).map(cleanVideoRow).filter(Boolean) : []; };
 }
 /* R15 함께 보는 사진첩: 승인된 다른 가정의 사진첩 사진(할 일 없는 사진)·영상도 함께 보여요. 올린 가정 이름을 붙여요.
    · 서버 읽기 규칙(r15_shared_album.sql)이 거르고, 여기서도 한 번 더 걸러요: 할 일이 붙은 줄은 빼고, album_posters 에 있는(승인된) 가정 것만.
    · 남의 줄은 보기만 해요(메모·앨범 옮기기 없음 · 지우기는 관리자만).
    · r15 전 서버(album_posters 함수 없음)면 예전처럼 우리 가정 것만 보여요. */
 let srvR15 = null, sharedRows = [], sharedVideos = [], posters = new Map();
-async function loadSharedAlbum(){
-  sharedRows = []; sharedVideos = [];
-  if (srvR15 === false) return;
+async function loadSharedAlbum(o){
+  const none = () => { sharedRows = []; sharedVideos = []; };
+  if (srvR15 === false) return none;
   let r; try { r = await sb.rpc('album_posters'); } catch(e) { r = { error: e || {} }; }   // supabase 빌더는 then 만 있어서 try 로 받아요
-  if (r.error) { srvR15 = ['PGRST202', '42883'].includes(String(r.error.code || '')) ? false : null; return; }   // 함수 없음 = r15 전 서버 · 그 밖의 오류 = 모름(다음에 다시)
+  if (r.error) { srvR15 = ['PGRST202', '42883'].includes(String(r.error.code || '')) ? false : null; return none; }   // 함수 없음 = r15 전 서버 · 그 밖의 오류 = 모름(다음에 다시)
   srvR15 = true;
   posters = new Map((r.data || []).filter(x => x && typeof x.id === 'string').map(x => [x.id, { name: String(x.name ?? ''), family: String(x.family ?? '') }]));
   let ph, vd; try { [ph, vd] = await Promise.all([
-    sb.from('photos').select('*').is('task', null).neq('owner', viewOwner).order('at', { ascending:false }).limit(1000),
-    srvR13 === true ? sb.from('videos').select('*').neq('owner', viewOwner).order('created_at', { ascending:false }).limit(500) : Promise.resolve({ data:[] })]); } catch(e) { return; }   // 연결이 끊기면 우리 가정 것만
-  sharedRows = (ph.error ? [] : ph.data || []).map(cleanPhotoRow).filter(p => p && !p.task && posters.has(p.owner));
-  sharedVideos = (vd.error ? [] : vd.data || []).map(cleanVideoRow).filter(v => v && posters.has(v.owner));
+    sb.from('photos').select('*').is('task', null).neq('owner', o).order('at', { ascending:false }).limit(1000),
+    srvR13 === true ? sb.from('videos').select('*').neq('owner', o).order('created_at', { ascending:false }).limit(500) : Promise.resolve({ data:[] })]); } catch(e) { return none; }   // 연결이 끊기면 우리 가정 것만
+  return () => { sharedRows = (ph.error ? [] : ph.data || []).map(cleanPhotoRow).filter(p => p && !p.task && posters.has(p.owner));
+    sharedVideos = (vd.error ? [] : vd.data || []).map(cleanVideoRow).filter(v => v && posters.has(v.owner)); };
 }
 const posterName = o => { const x = posters.get(o); return x ? ([x.family, x.name].filter(Boolean).join(' · ') || '함께하는 가정') : ''; };   // R15.1: 가정 이름이 같아도 누가 올렸는지 보이게 (가정 · 올린 사람)
 const anyPhoto = id => getPhoto(id) || sharedRows.find(p => p.id === id) || null;
@@ -1689,7 +1819,7 @@ const parse = s => { const [y,m,d] = s.split('-').map(Number); return new Date(y
 const DOW = ['일','월','화','수','목','금','토'];
 let curDate = fmt(new Date()), weekStart = mondayOf(new Date());
 function mondayOf(d){ const x = new Date(d); const k = (x.getDay() + 6) % 7; x.setDate(x.getDate() - k); return fmt(x); }
-function toast(t){ const e = $('toast'); e.textContent = t; e.classList.add('on'); clearTimeout(e._t); e._t = setTimeout(() => e.classList.remove('on'), 2400); }
+function toast(t, ms = 2400){ const e = $('toast'); e.textContent = t; e.classList.add('on'); clearTimeout(e._t); e._t = setTimeout(() => e.classList.remove('on'), ms); }
 const kid = () => (S && S.kids.find(k => k.id === S.kid)) || (S && S.kids[0]) || null;
 const activeTasks = (date, kidId) => S.tasks.filter(t => t.on
   && (!date || (t.days || ALL_DAYS).includes(parse(date).getDay()))
@@ -1762,7 +1892,7 @@ function cleanVideoRow(v){
   if (!v || !okId(v.id) || typeof v.youtube_id !== 'string' || !YT_RE.test(v.youtube_id)) return null;
   return { id: v.id, owner: v.owner, album: okAlbum(v.album) ? v.album : null, kid: okId(v.kid) ? v.kid : '', date: okDate(v.date) ? v.date : '', title: String(v.title ?? '').slice(0, 100), youtube_id: v.youtube_id, created_at: String(v.created_at ?? '') };
 }
-function pts(kidId){ return (S.points[kidId] || 0) + tFruits(kidId) - (S.spent[kidId] || 0); }   // R12: 선생님 열매 포함
+function pts(kidId){ const f = fruitSum(kidId); return f.got - f.spent; }   // R12: 선생님 열매 포함 · R19: 이번 주 것만
 function guard(){ if (readOnly()) { toast('다른 가정의 기록은 볼 수만 있어요'); return true; } if (!kid()) { toast('먼저 설정에서 아이를 등록해 주세요'); location.hash = '#more'; return true; } return false; }
 const noKidHTML = () => readOnly() ? `<div class="empty"><b>${esc(viewName || '이 가정')}</b>${josa(viewName || '이 가정', '은', '는')} 아직 아이를 등록하지 않았어요.<br>아이를 등록하면 이곳에서 기록을 함께 볼 수 있어요.</div>` : `<div class="empty">아직 등록된 아이가 없어요.<br><br><a class="btn gold" href="#more" style="text-decoration:none">설정에서 우리 아이 등록하기</a></div>`;
 
@@ -2151,31 +2281,85 @@ function recoveryExpired(){
 }
 async function logout(){
   if (bulk.busy && !await uiAsk({ title:'사진을 올리는 중이에요', body:'지금 나가면 아직 올라가지 않은 사진은 올라가지 않아요. 그래도 나갈까요?', ok:'그래도 나가기', cancel:'기다리기' })) return;
+  saveFlush(); await Promise.race([saveRun, new Promise(r => setTimeout(r, 3000))]);   // R19: 기다리던 저장을 먼저 보내요(길어도 3초)
   if (sb) await sb.auth.signOut();
 }
 
 async function loadSession(session){
+  const seq = ++openSeq; openFail = false;   // 앞서 열던 것은 버려요
+  clearTimeout(saveTimer); waiting = null; saveRun = Promise.resolve();   // 앞 로그인의 저장은 여기서 끝나요(새 로그인이 기다리지 않게). 같은 회원이면 unsaved 를 readFamily 가 살펴요
   me = null; S = null; viewOwner = null; viewRole = null; TM = new Map(); TN = []; photoRows = []; videoRows = []; sharedRows = []; sharedVideos = []; posters = new Map(); srvR15 = null; urlCache.clear();
   if (session) {
     const { data } = await sb.from('profiles').select('*').eq('id', session.user.id).single();
+    if (seq !== openSeq) return;
     me = data || { id: session.user.id, email: session.user.email, role:'member', status:'pending' };
     if (me.status === 'approved') await openFamily(me.id);
   }
   renderAuthArea(); renderKids(); route();
 }
-async function openFamily(owner){
-  viewOwner = owner;
-  const { data } = await sb.from('family_state').select('state').eq('owner', owner).maybeSingle();
-  if (data && data.state && data.state.tasks) S = normalize(data.state);
-  else if (owner === me.id) {
-    const def = await sb.from('settings').select('value').eq('key', 'default_tasks').maybeSingle();
-    S = normalize(blankState(def.data && def.data.value)); await sb.from('family_state').upsert({ owner, state: S });
-  } else S = blankState();
-  urlCache.clear(); await Promise.all([loadPhotoRows(), loadVideoRows()]);   // R13: 사진·영상 줄을 함께 불러요
-  await loadSharedAlbum();   // R15: 다른 가정 사진첩 (영상 표가 있는지 안 뒤라서 순서대로)
-  await loadTeacher(owner, owner === me.id ? me.role : viewRole);   // R12
-  await loadSharedRewards();   // R18: 관리자가 정한 공통 보상
+/* R19: 가정 기록 열기. 사진·선생님 확인·기록을 다 읽은 뒤에 '누구 것(viewOwner)'과 기록(S)까지 한 번에 바꿔요 — 읽는 동안에는 보던 화면 그대로(읽기 전용도 그대로)예요.
+   읽기에 실패하면 아무것도 쓰지 않고 바꾸지 않아요. 여러 번 겹쳐 부르면 마지막에 부른 것만 남아요. true = 열었어요 */
+let openSeq = 0, openFail = false;
+// 앞서 바꾼 내용의 저장을 끝내고 나서 읽어요. 오래 걸리면 알려 줘요
+async function saveWait(){
+  const msg = '앞서 바꾼 내용을 저장하고 있어요. 잠깐만 기다려 주세요.', t = setTimeout(() => toast(msg, 60000), 400);
+  saveFlush(); await saveRun; clearTimeout(t); if ($('toast').textContent === msg) $('toast').classList.remove('on');
 }
+/* 서버에서 읽은 내 기록(st, 시각 at) → 화면에 쓸 기록. 저장하지 못한 기록(unsaved)이 남아 있으면:
+   그 뒤로 서버 줄이 그대로일 때만 통째로 되살리고, 다른 기기가 바꿨으면 서버 기록에 열매만 합쳐요(아이·할 일·목표를 옛것으로 덮지 않게) */
+function ownRecord(owner, st, at){
+  const old = unsaved && unsaved.owner === owner ? unsaved.st : null, base = old && syncBases.get(old);
+  if (!old) { syncMark(st, owner, st, [at]); return st; }
+  if (base.ours.some(t => t === at || Date.parse(t) === Date.parse(at)) || blanked(base, st)) return old;
+  mergeServer(owner, old, st);
+  [...SYNC_KEYS, 'points', 'spent'].forEach(k => { st[k] = copyOf(old[k]); });
+  syncBases.set(st, { ...syncBases.get(old), ours: [at] });
+  if (waiting && waiting.st === old) { clearTimeout(saveTimer); waiting = null; }
+  unsaved = { st, owner, n: ++saveN };
+  toast('다른 기기에서 바뀐 기록을 불러왔어요. 이 화면에서 저장하지 못한 것은 열매만 합치고, 다른 수정은 남기지 못했어요.', 8000);
+  return st;
+}
+async function readFamily(owner){
+  const { data, error } = await sb.from('family_state').select('state,updated_at').eq('owner', owner).maybeSingle();
+  if (error) throw error;
+  if (!me) return null;
+  const own = owner === me.id;
+  if (data && data.state && data.state.tasks) return own ? ownRecord(owner, normalize(data.state), data.updated_at) : normalize(data.state);
+  if (!own) return blankState();
+  if (!data && unsaved && unsaved.owner === owner) return unsaved.st;   // 줄이 없으면 덮을 것도 없어요
+  const def = await sb.from('settings').select('value').eq('key', 'default_tasks').maybeSingle();
+  if (def.error) throw def.error;
+  const st = normalize({ ...blankState(def.data && def.data.value), ...(data && data.state) });
+  if (data) return ownRecord(owner, st, data.updated_at);   // 줄은 있는데 할 일 목록이 없는 기록: 있는 것은 그대로 두고, 여기서 쓰지 않아요
+  const at = new Date().toISOString(), ins = await sb.from('family_state').insert({ owner, state: st, updated_at: at });   // 읽기에 성공했고 줄이 없을 때만 첫 기록을 만들어요
+  if (!ins.error) return ownRecord(owner, st, at);
+  if (ins.error.code !== '23505') throw ins.error;
+  const again = await sb.from('family_state').select('state,updated_at').eq('owner', owner).maybeSingle();   // 그 사이 다른 기기가 만들었어요 → 그것을 써요
+  if (again.error || !again.data || !again.data.state || !again.data.state.tasks) throw again.error || ins.error;
+  return ownRecord(owner, normalize(again.data.state), again.data.updated_at);
+}
+async function openFamily(owner, view){
+  const seq = ++openSeq, stale = () => seq !== openSeq || !me;
+  let st, puts; try {
+    if (owner === me.id) { await saveWait(); if (stale()) return false; }
+    const role = owner === me.id ? me.role : view ? view.role : viewRole;
+    puts = (await Promise.all([
+      Promise.all([loadPhotoRows(owner), loadVideoRows(owner)]).then(async a => [...a, await loadSharedAlbum(owner)]),   // R15: 다른 가정 사진첩은 영상 표가 있는지 안 뒤에
+      Promise.all([loadTeacher(owner, role), loadSharedRewards()]),   // R12 · R18: 관리자가 정한 공통 보상
+    ])).flat();
+    if (stale()) return false;
+    st = await readFamily(owner);   // 기록은 맨 나중에 읽고 바로 바꿔요
+  } catch(e) {
+    if (stale()) return false;
+    openFail = !S; toast('기록을 불러오지 못했어요. 인터넷 연결을 확인하고 다시 시도해 주세요.'); return false;
+  }
+  if (stale()) return false;
+  viewOwner = owner; S = st; openFail = false; if (view) { viewRole = view.role; viewName = view.name; }
+  if (unsaved && unsaved.st === S) save();   // 저장하지 못했던 내 기록 → 다시 저장해요
+  urlCache.clear(); puts.forEach(put => put());
+  return true;   // 부른 쪽이 바로 이어서 화면을 그려요
+}
+async function retryOpen(){ if (!me) return; await openFamily(me.id); renderKids(); route(); }
 
 /* ========== 문 앞 화면 ========== */
 function gateHTML(){
@@ -2184,6 +2368,7 @@ function gateHTML(){
   if (!me) return `<span class="eyebrow">은혜의 홈스쿨</span><h3 style="font-family:var(--serif);font-size:30px;font-weight:600;letter-spacing:-.05em;margin:12px 0">로그인하고 시작해요</h3>
     <p class="muted" style="margin-bottom:20px">홈스쿨러로 가입하면, 관리자 승인 후 우리 아이의 하루를 기록할 수 있어요.</p>
     <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap"><button class="btn" onclick="openAuth('login')">로그인</button><button class="btn gold" onclick="openAuth('signup')">회원가입</button><a class="btn" href="?demo=1${location.hash || '#today'}">로그인 없이 체험해 보기</a></div>`;
+  if (me.status === 'approved') return `<span class="eyebrow">${openFail ? '연결 확인' : '잠깐만요'}</span><h3 style="font-family:var(--serif);font-size:28px;font-weight:600;margin:12px 0">${openFail ? '기록을 불러오지 못했어요' : '기록을 불러오고 있어요'}</h3><p class="muted" style="margin-bottom:20px">${openFail ? '저장된 기록은 그대로 있어요. 인터넷 연결을 확인하고 다시 불러와 주세요.' : '잠깐만 기다려 주세요.'}</p>${openFail ? '<button class="btn gold" onclick="retryOpen()">다시 불러오기</button>' : ''}`;   // R19
   if (me.status === 'pending') return `<span class="eyebrow">승인 대기 중</span><h3 style="font-family:var(--serif);font-size:28px;font-weight:600;margin:12px 0">가입 신청을 받았어요</h3><p class="muted">관리자가 승인하면 바로 사용할 수 있어요. 승인 후 이 화면을 새로고침해 주세요.</p>`;
   // R9 · review-r8 M2: 보류(승인 전에 멈춤)와 정지가 서버에서는 같은 'suspended'라서, 신청한 가정에게는 둘 다 맞는 따뜻한 말로 보여요.
   return `<span class="eyebrow">잠시 멈춤</span><h3 style="font-family:var(--serif);font-size:28px;font-weight:600;margin:12px 0">지금은 앱을 쓸 수 없어요</h3><p class="muted">가입 신청이 아직 승인되지 않았거나, 이용이 잠시 멈춰 있어요. 궁금한 점은 관리자에게 물어봐 주세요.</p>`;
@@ -2194,7 +2379,7 @@ function renderKids(){
   if (!S || !S.kids.length) { $('kidSwitch').innerHTML = ''; return; }
   $('kidSwitch').innerHTML = S.kids.map(k => `<button class="kid-chip ${k.id===S.kid?'on':''}"${on('pickKid', k.id)}><span class="dot" style="background:${esc(k.color)};margin-right:6px"></span>${esc(k.name)}</button>`).join('');
 }
-function pickKid(id){ S.kid = id; save(); renderKids(); if (lastRoute === 'report') { rep.kid = id; history.replaceState(null, '', `#report?kid=${encodeURIComponent(id)}&range=${rep.range}${rep.prev ? '&prev=1' : ''}`); } route(); }
+function pickKid(id){ if (!S || !S.kids.some(k => k.id === id)) return; S.kid = id; save(); renderKids(); if (lastRoute === 'report') { rep.kid = id; history.replaceState(null, '', `#report?kid=${encodeURIComponent(id)}&range=${rep.range}${rep.prev ? '&prev=1' : ''}`); } route(); }
 
 /* ========== 공지 ========== */
 async function renderNotices(){
@@ -2384,7 +2569,7 @@ async function tMark(taskId, kind){
   const k = kid(); if (!canTeach() || !k) return;
   const { error } = await sb.rpc('teacher_mark', { p_learner: viewOwner, p_kid: k.id, p_day: curDate, p_task: taskId, p_kind: kind });
   if (error) { toast('저장하지 못했어요: ' + error.message); return; }
-  const key = ck(curDate, k.id, taskId), o = TM.get(key) || {}; o[kind] = true; if (kind === 'fruit') o.check = true; TM.set(key, o);
+  const key = ck(curDate, k.id, taskId), o = TM.get(key) || {}; o[kind] = true; if (kind === 'fruit') { o.check = true; o.w = fruitWeek(); } TM.set(key, o);
   await renderToday(); tFocus(taskId); toast(kind === 'fruit' ? `${k.name}에게 칭찬 열매 +1` : '선생님 확인을 남겼어요');
 }
 async function tUnmark(taskId){
@@ -2433,8 +2618,8 @@ async function upload(ev, taskId){
   const prev = S.checks[ck(day, k.id, taskId)];
   S.checks[ck(day, k.id, taskId)] = prev ? { ...prev, photo: prev.photo || first } : { photo:first, at:Date.now(), ok:false };
   const fail = files.length - ok, extra = fail ? ` · ${fail}장은 못 올렸어요(다시 해 주세요)` : '';
-  const after = dayStats(curDate, k.id);
-  if (after.done === after.total && before.done < before.total) { S.points[k.id] = (S.points[k.id]||0) + 2; toast(`${k.name}, 오늘 할 일을 모두 마쳤어요! 나무가 자랐어요 · 보너스 열매 +2`); }
+  const after = dayStats(day, k.id);
+  if (after.done === after.total && before.done < before.total && bonusGive(day, k.id)) { toast(`${k.name}, 오늘 할 일을 모두 마쳤어요! 나무가 자랐어요 · 보너스 열매 +2`); }
   else toast(prev ? `사진 ${ok}장을 더 올렸어요${extra}` : `${S.tasks.find(t=>t.id===taskId).name} 체크 완료${ok > 1 ? ` · 사진 ${ok}장` : ''}${extra}`);
   save(); renderToday();
 }
@@ -2444,13 +2629,12 @@ async function approve(taskId){
   let c = S.checks[ck(day, k.id, taskId)]; if (!c || c.ok) return;
   if (!await parentGate({ title:'부모님 확인 · 열매 주기', msg:`${esc(k.name)}의 ‘${esc(t ? t.name : '')}’ 기록을 확인하고 칭찬 열매 1개를 줘요.` })) return;
   c = S.checks[ck(day, k.id, taskId)]; if (!c || c.ok) return;
-  c.ok = true; S.points[kid().id] = (S.points[kid().id]||0) + 1; save(); renderToday(); toast('칭찬 열매 +1');
+  const now = fruitGive(ck(day, k.id, taskId)); save(); renderToday(); toast(now ? '칭찬 열매 +1' : '확인했어요 · 지난주에 이미 준 열매라 이번 주 열매는 늘지 않아요');
 }
 async function uncheck(taskId){
   if (guard()) return;
   if (!await parentGate({ title:'체크 취소', msg:'이 할 일의 체크를 취소할까요? 사진은 사진첩에 남아요.', ask:true, ok:'체크 취소' })) return;
-  const key = ck(curDate, kid().id, taskId); if (S.checks[key]?.ok) S.points[kid().id] = Math.max(0,(S.points[kid().id]||0) - 1);
-  delete S.checks[key]; save(); renderToday();
+  checkDrop(ck(curDate, kid().id, taskId)); save(); renderToday();
 }
 function shiftDay(n){ const d = parse(curDate); d.setDate(d.getDate()+n); curDate = fmt(d); renderToday(); }
 function goToday(){ curDate = fmt(new Date()); renderToday(); }
@@ -2632,10 +2816,10 @@ function renderGrowth(){
     return `<li aria-label="${label}"><svg class="tree-art" viewBox="-4 0 88 112" aria-hidden="true" focusable="false"><line class="ground" x1="-2" y1="106" x2="82" y2="106"/>${areaTree(a, { scale: .55 + .45 * r, leaves: Math.round(r * 10), fruits: fr, fill: .06 + .34 * r })}</svg>`
       + `<b translate="no">${A.hanja}</b><span>${A.name} ${per[a]}/${cap[a]}</span><small>${fr ? `<i class="fruit"></i>7일 열매 ${fr}` : '7일 열매 0'}</small></li>`;
   }).join('');
-  const wk = Object.values(fruit).reduce((a, b) => a + b, 0), spent = S.spent[k.id] || 0;
+  const f = fruitSum(k.id), first = fruitNow('') ? '지금까지' : '이번 주에';   // R19
   $('growthBasket').innerHTML = basketHTML(k) + (rewards().length ? `<div class="bk-list"><h5>보상 목록</h5>${[...rewards()].sort((a, b) => a.cost - b.cost).map(r => { const n = pts(k.id), okR = n >= r.cost;
       return `<div class="reward"><span>${esc(r.name)} <span class="muted">· 열매 ${r.cost}</span><span class="rw-bar" aria-hidden="true"><i style="width:${Math.min(100, Math.round(100 * n / r.cost))}%"></i></span></span>${okR ? `<button class="btn sm gold"${on('redeem', r.id)}>교환</button>` : `<span class="muted" style="font-size:12px">${r.cost - n}알 남음</span>`}</div>`; }).join('')}</div>` : '')
-    + `<p class="bk-foot">최근 7일 동안 맺은 열매 ${wk}개 · 지금까지 보상에 쓴 열매 ${spent}개${hasPin() ? ' · 교환은 부모 PIN으로 확인해요' : ''}</p>`;
+    + `<p class="bk-foot">${first} 받은 열매 ${f.got}개 · ${first} 쓴 열매 ${f.spent}개${hasPin() ? ' · 교환은 부모 PIN으로 확인해요' : ''}</p>`;
   // 이번 달 우리 숲: 하루 = 한 그루. 많이 할수록 크게 자라고, 다 마친 날엔 열매 맺은 나무가 심겨요.
   $('constellation').innerHTML = forestCalSVG(k.id, now.getFullYear(), now.getMonth());
 }
@@ -2716,7 +2900,7 @@ function basketHTML(k){
     prog = next.cost <= 40 ? `<div class="bk-pips" aria-hidden="true">${Array.from({ length: next.cost }, (_, i) => `<i class="${i < n ? 'on' : ''}"></i>`).join('')}</div>`
       : `<div class="bk-bar" aria-hidden="true"><i style="width:${Math.round(100 * n / next.cost)}%"></i></div>`;
   } else msg = '정해 둔 보상을 모두 바꿀 수 있어요';
-  return `<div class="basket" role="group" aria-label="${esc(k.name)}: 지금 쓸 수 있는 칭찬 열매 ${n}개${next ? `, ${next.name}까지 ${next.cost - n}개 남음` : ''}">${svg}<div><div class="bk-n">${n}<small>${esc(k.name)} · 지금 쓸 수 있는 열매</small></div><div class="bk-next">${msg}</div>${prog}${can.length ? `<div class="bk-can">지금 바꿀 수 있어요 · ${can.map(r => esc(r.name)).join(', ')}</div>` : ''}</div></div>`;
+  return `<div class="basket" role="group" aria-label="${esc(k.name)}: 지금 쓸 수 있는 칭찬 열매 ${n}개${next ? `, ${next.name}까지 ${next.cost - n}개 남음` : ''}">${svg}<div><div class="bk-n">${n}<small>${esc(k.name)} · 지금 쓸 수 있는 열매</small></div><div class="bk-next">${msg}</div>${prog}<div class="bk-can">${fruitEnd()}까지 쓸 수 있어요 · 일요일에 새로 시작해요</div>${can.length ? `<div class="bk-can">지금 바꿀 수 있어요 · ${can.map(r => esc(r.name)).join(', ')}</div>` : ''}</div></div>`;
 }
 
 /* ========== 숲 소식 리포트 (R7) ==========
@@ -3125,12 +3309,10 @@ async function removePhoto(id){
   if (!await parentGate({ title:'사진 삭제', msg:'이 사진을 삭제할까요?' + (pp && pp.task && !photoRows.some(x => x.id !== id && x.date === pp.date && x.kid === pp.kid && x.task === pp.task) ? ' 이 사진으로 한 체크도 함께 취소돼요.' : ''), ask:true, ok:'삭제하기' })) return;
   if (!readOnly()) {
     for (const [key, c] of Object.entries(S.checks)) if (c.photo === id) {
-      const kidId = key.split('|')[1];
       // R14: 같은 과제에 다른 사진이 남아 있으면 체크는 그대로 두고 대표 사진만 바꿔요
       const rest = pp ? photoRows.filter(x => x.id !== id && x.date === pp.date && x.kid === pp.kid && x.task === pp.task) : [];
       if (rest.length) { c.photo = rest[rest.length - 1].id; continue; }
-      if (c.ok && kidId) S.points[kidId] = Math.max(0, (S.points[kidId] || 0) - 1);
-      delete S.checks[key];
+      checkDrop(key);
     }
     save();
   }
@@ -3385,11 +3567,11 @@ async function leafDrain(){ while (leafRun) await leafRun; }
 function leafApply(it){
   if (!S || !taskOf(it.task)) return;
   const key = ck(it.date, it.kid, it.task), before = dayStats(it.date, it.kid), prev = S.checks[key];
-  S.checks[key] = { photo: it.pid, at: Date.now(), ok: prev ? prev.ok : false };
+  S.checks[key] = { photo: it.pid, at: Date.now(), ok: prev ? prev.ok : false, ...(prev && prev.w ? { w: prev.w } : {}) };
   it.applied = true;
   if (!prev) bulk.leaves = (bulk.leaves || 0) + 1;
   const after = dayStats(it.date, it.kid);
-  if (after.total && after.done === after.total && before.done < before.total) { S.points[it.kid] = (S.points[it.kid] || 0) + 2; bulk.bonus++; }
+  if (after.total && after.done === after.total && before.done < before.total && bonusGive(it.date, it.kid)) bulk.bonus++;
   save();
   if (lastRoute === 'today' && it.date === curDate && kid() && it.kid === kid().id) renderToday();
 }
@@ -3401,9 +3583,10 @@ async function bulkFruit(){
   const names = list.slice(0, 6).map(i => `${mdTxt(i.date)} ${esc(taskOf(i.task).name)}`).join(' · ') + (list.length > 6 ? ` 외 ${list.length - 6}개` : '');
   if (!await parentGate({ title:'한꺼번에 열매 주기', msg:`방금 올린 기록 <b>${list.length}개</b>를 확인하고 칭찬 열매를 하나씩 줘요.<br>${who}<br><span class="muted" style="font-size:13px">${names}</span>`, ask:true, ok:`열매 ${list.length}개 주기` })) return;
   const fresh = bulkFruitList();
-  fresh.forEach(i => { S.checks[ck(i.date, i.kid, i.task)].ok = true; S.points[i.kid] = (S.points[i.kid] || 0) + 1; });
-  save(); bulk.msg = `칭찬 열매 ${fresh.length}개가 맺혔어요.`; bulk.warn = false;
-  route(); toast(`칭찬 열매 ${fresh.length}개가 맺혔어요`);
+  const n = fresh.filter(i => fruitGive(ck(i.date, i.kid, i.task))).length, old = fresh.length - n;   // R19: 지난주에 이미 준 열매는 빼고 세요
+  const msg = `칭찬 열매 ${n}개가 맺혔어요${old ? ` · ${old}개는 지난주에 이미 준 열매예요` : ''}`;
+  save(); bulk.msg = msg; bulk.warn = false;
+  route(); toast(msg);
 }
 // 화면 어디에나 끌어다 놓기 (오늘 한 일·사진첩). 다른 화면에서 놓아도 파일이 열려 앱을 떠나지 않게 막아요.
 let dragDepth = 0;
@@ -3423,12 +3606,9 @@ function renderMore(){
   $('moreLock').hidden = !locked; $('moreBody').hidden = locked;
   if (locked) { $('pinPanel').innerHTML = ''; return; }
   renderPinPanel();
-  $('kidList').innerHTML = S.kids.length ? S.kids.map(k => `<div class="list-row"><span class="dot" style="background:${esc(k.color)}"></span><input class="grow" type="text" value="${esc(k.name)}"${onChg('renameKid', k.id, '$v')} aria-label="이름"><span class="muted" style="font-size:12px">열매 ${pts(k.id)}</span><button class="btn sm"${on('removeKid', k.id)}>삭제</button></div>`).join('') : '<div class="muted" style="font-size:13px;padding:6px 0">아래에 우리 아이 이름을 넣어 주세요.</div>';
+  $('kidList').innerHTML = S.kids.length ? S.kids.map(k => `<div class="list-row"><span class="dot" style="background:${esc(k.color)}"></span><input class="grow" type="text" value="${esc(k.name)}"${onChg('renameKid', k.id, '$v')} aria-label="이름"><span class="muted" style="font-size:12px" data-fk="${esc(k.id)}">열매 ${pts(k.id)}</span><button class="btn sm"${on('removeKid', k.id)}>삭제</button></div>`).join('') : '<div class="muted" style="font-size:13px;padding:6px 0">아래에 우리 아이 이름을 넣어 주세요.</div>';
   $('pointBox').innerHTML = basketHTML(kid());
-  const rwEdit = !SR || isAdmin();   // R18: 공통 보상은 관리자만 바꿔요
-  $('rwAdd').hidden = !rwEdit;
-  $('rwNote').hidden = !SR; $('rwNote').textContent = !SR ? '' : isAdmin() ? '여기서 바꾸면 모든 회원 가정의 보상 목록이 함께 바뀌어요.' : '보상 목록은 관리자가 정해요. 모든 가정이 같은 보상을 써요.';
-  $('rewardList').innerHTML = rewards().map(r => `<div class="reward"><span>${esc(r.name)} <span class="muted">· 열매 ${r.cost}</span></span><span style="display:flex;gap:6px"><button class="btn sm ${kid() && pts(kid().id)>=r.cost?'gold':''}"${on('redeem', r.id)}>교환</button>${rwEdit ? `<button class="btn sm"${on('removeReward', r.id)}>×</button>` : ''}</span></div>`).join('') || '<div class="muted">보상을 추가해 주세요.</div>';
+  rewardListPaint();
   $('ntArea').innerHTML = areaOptions('intel');
   $('taskEditor').innerHTML = S.tasks.map(t => `<div class="list-row">
       <input type="checkbox" ${t.on?'checked':''}${onChg('setTask', t.id, 'on', '$v')} aria-label="사용">
@@ -3443,6 +3623,12 @@ function renderMore(){
     </div>`).join('');
   $('myName').value = me.name || ''; $('myFamily').value = me.family || '';
   $('myRoleChip').innerHTML = roleChip(me.role) + `<span class="muted" style="font-size:12px;font-weight:400;margin-left:6px">${esc(ROLE_DESC[me.role] || ROLE_DESC.member)}</span>`;
+}
+function rewardListPaint(){
+  const rwEdit = !SR || isAdmin();   // R18: 공통 보상은 관리자만 바꿔요
+  $('rwAdd').hidden = !rwEdit;
+  $('rwNote').hidden = !SR; $('rwNote').textContent = !SR ? '' : isAdmin() ? '여기서 바꾸면 모든 회원 가정의 보상 목록이 함께 바뀌어요.' : '보상 목록은 관리자가 정해요. 모든 가정이 같은 보상을 써요.';
+  $('rewardList').innerHTML = rewards().map(r => `<div class="reward"><span>${esc(r.name)} <span class="muted">· 열매 ${r.cost}</span></span><span style="display:flex;gap:6px"><button class="btn sm ${kid() && pts(kid().id)>=r.cost?'gold':''}"${on('redeem', r.id)}>교환</button>${rwEdit ? `<button class="btn sm"${on('removeReward', r.id)}>×</button>` : ''}</span></div>`).join('') || '<div class="muted">보상을 추가해 주세요.</div>';
 }
 function addKid(){ if (settingsLocked()) return; const n = $('newKid').value.trim(); if (!n) return; const id = uid(); S.kids.push({ id, name:n, color:COLORS[S.kids.length % COLORS.length] }); if (!S.kid) S.kid = id; $('newKid').value=''; save(); renderKids(); renderMore(); toast(`${n} 등록 완료`); }
 function renameKid(id, v){ if (settingsLocked()) return; const k = S.kids.find(x => x.id === id); k.name = v.trim() || k.name; save(); renderKids(); }
@@ -3466,7 +3652,8 @@ async function redeem(id){ if (guard()) return; const r = rewards().find(x => x.
   if (pts(k.id) < r.cost) { toast(`열매가 ${r.cost - pts(k.id)}개 더 필요해요`); return; }
   // 보상 교환 확인을 PIN 창 안에 합쳐요 (잠겨 있으면 PIN = 확인, 열려 있으면 확인 창 하나)
   if (!await parentGate({ title:'보상 교환', msg:`<b>${esc(k.name)}</b>의 열매 <b>${r.cost}개</b>로 ‘${esc(r.name)}’${josa(r.name, '을', '를')} 바꿔요.<br>바꾼 뒤 남는 열매 ${pts(k.id) - r.cost}개`, ask:true, ok:'교환하기' })) return;
-  if (pts(k.id) < r.cost) return;
+  if (pts(k.id) < r.cost) { toast('이번 주 열매가 모자라서 교환하지 않았어요'); route(); return; }   // R19: 창을 열어 둔 사이 일요일이 되었을 때도
+  S.fruitSpent[uid()] = { w:fruitWeek(), k:k.id, n:r.cost };
   S.spent[k.id] = (S.spent[k.id]||0) + r.cost; save(); route(); toast(`${r.name} 교환을 마쳤어요`); }
 async function saveProfile(){
   if (settingsLocked()) return;
@@ -3717,10 +3904,11 @@ function notifyHelp(){
 }
 async function viewFamily(id, hash){
   if (!$('drw').hidden) { $('drw').hidden = true; adm.open = null; adm.prev = null; $('drwBox').innerHTML = ''; }
-  const m = members.find(x => x.id === id); viewName = (m && (m.family || m.name)) || '회원'; viewRole = m ? m.role : null;
-  await openFamily(id); renderKids(); location.hash = hash || '#today'; route();
+  const m = members.find(x => x.id === id);
+  if (!await openFamily(id, { role: m ? m.role : null, name: (m && (m.family || m.name)) || '회원' })) return;
+  renderKids(); location.hash = hash || '#today'; route();
 }
-async function backToMine(){ viewRole = null; await openFamily(me.id); renderKids(); route(); }
+async function backToMine(){ if (!await openFamily(me.id, { role: null, name: '' })) return; renderKids(); route(); }
 async function postNotice(){
   const title = $('ntcTitle').value.trim(); if (!title) return;
   const { error } = await sb.from('notices').insert({ title, body: $('ntcBody').value.trim(), author: me.id });
