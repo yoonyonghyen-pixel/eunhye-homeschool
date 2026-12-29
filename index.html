@@ -74,6 +74,8 @@ body.demo .demo-bar{display:block}
 .logo small{display:block;font-size:11px;color:var(--mute);letter-spacing:0}
 nav{display:flex;gap:2px;flex-wrap:wrap}
 nav a{font-size:14px;color:var(--sub);text-decoration:none;padding:8px 12px;border-radius:999px;transition:color .18s,background .18s}
+@media (min-width:901px) and (max-width:1320px){#nav a{padding:8px 7px;font-size:13px;white-space:nowrap}.bar{gap:10px}.logo small{display:none}}   /* R21: 메뉴가 하나 늘어도 한 줄 */
+@media (min-width:901px){.bar{height:auto;min-height:68px;padding-top:6px;padding-bottom:6px}.logo span,.logo small,.kid-chip,.bar-r .btn,#nav a{white-space:nowrap}}   /* R22: 관리자·교사 메뉴가 두 줄이면 머리글이 함께 커지고, 글자는 세로로 꺾이지 않아요 */
 nav a:hover{color:var(--ink);background:rgba(30,42,34,.05)}
 nav a.on{color:var(--on-accent);background:var(--ink);font-weight:700}
 .kid-switch{display:flex;gap:6px;align-items:center}
@@ -134,6 +136,82 @@ label.f{display:block;font-size:12px;color:var(--mute);margin-bottom:6px;font-we
 .verse .ref{font-family:var(--sans);font-size:13px;color:var(--mute)}
 .group-title{display:flex;align-items:center;gap:12px;margin:26px 0 12px;font-weight:700;color:var(--sub);font-size:14px}
 .group-title::after{content:"";flex:1;height:1px;background:var(--line)}
+/* R20 이번 주 책과 과제 (보기만 하는 카드) */
+.wb{margin-bottom:24px}
+.wb h3{font-family:var(--serif);font-size:22px;line-height:1.4}
+.wb-top{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 10px}
+.wb-src{font-size:13px;color:var(--mute)}
+.wb-two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:14px}
+.wb-cls{display:grid;grid-template-columns:72px minmax(0,1fr);gap:0 14px;align-items:start;background:var(--paper);border:1px solid var(--line2);border-radius:var(--r);padding:14px 16px}
+.wb-who{font-size:13px;font-weight:700;color:var(--accent)}
+.wb-book{margin-top:2px;font-family:var(--serif);font-size:17px;font-weight:700;line-height:1.45;word-break:keep-all;overflow-wrap:anywhere}
+.wb-due{margin-top:4px;font-size:14px;color:var(--sub)}
+.wb-due b{color:var(--ink)}
+.wb-next{grid-column:1/-1;margin-top:12px;padding-top:10px;border-top:1px solid var(--line2);font-size:13px;line-height:1.55;color:var(--sub);word-break:keep-all;overflow-wrap:anywhere}
+.wb-line{margin-top:14px;font-size:14px;line-height:1.6;word-break:keep-all}
+.wb-line b{color:var(--sub)}
+.wb-go{margin-top:12px;min-height:44px;line-height:22px}
+.wb-cover{display:block;width:100%;height:auto;aspect-ratio:2/3;object-fit:contain;object-position:center top;font-size:12px;line-height:1.4;color:var(--sub);filter:drop-shadow(0 3px 6px rgba(30,42,34,.22))}
+/* R22 배움 안내: 과목마다 한 구역 */
+.subj + .subj{margin-top:72px;padding-top:48px;border-top:1px solid var(--line)}
+.subj-h{font-family:var(--serif);font-size:26px;font-weight:600;line-height:1.4;letter-spacing:-.04em;word-break:keep-all}
+/* R21 멘토스쿨 책과 과제 */
+.bp-pick{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin:18px 0 16px}
+.bp-pick .rp-seg button{min-height:44px;padding:8px 22px;font-size:15px}
+.bp-who{font-size:14px;color:var(--sub);word-break:keep-all}
+.bp-top{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.bp-big{display:flex;flex-direction:column}
+.bp-big h4{font-size:20px}
+.bp-big.now{border-top:4px solid var(--accent)}
+.bp-big.next{border-top:4px solid var(--leaf)}
+.bp-in{display:grid;grid-template-columns:168px minmax(0,1fr);grid-template-rows:auto 1fr;gap:0 20px;margin-top:14px}
+.bp-in .wb-cover{grid-row:1/3}
+.bp-title{font-family:var(--serif);font-size:21px;font-weight:700;line-height:1.45;word-break:keep-all;overflow-wrap:anywhere}
+.bp-by{margin-top:4px;font-size:14px;line-height:1.55;color:var(--sub);word-break:keep-all}
+.bp-isbn{margin-top:2px;font-size:13px;line-height:1.55;color:var(--sub)}
+.bp-isbn span{-webkit-user-select:all;user-select:all}
+.bp-tip{margin-top:4px;font-size:13px;line-height:1.55;color:var(--accent);word-break:keep-all}
+.bp-read{margin-top:10px;font-size:14px;line-height:1.6;word-break:keep-all}
+.bp-ready{margin-top:12px;padding:10px 14px;border-radius:10px;background:var(--moss);font-size:15px;font-weight:700;line-height:1.5;word-break:keep-all}
+.bp-none{margin-top:14px;font-size:15px;line-height:1.7;color:var(--sub);word-break:keep-all}
+.bp-links{display:flex;flex-wrap:wrap;gap:0 16px;margin-top:8px}
+.bp-links a{white-space:nowrap;display:inline-flex;align-items:center;min-height:44px;font-size:14px;font-weight:700;color:var(--accent);text-underline-offset:4px}
+.bp-lib{margin-top:14px;font-size:13px;line-height:1.6;color:var(--sub);word-break:keep-all}
+.bp-h{margin-top:44px;font-size:22px}
+.bp-sub{margin-top:4px;font-size:14px;line-height:1.65;color:var(--sub);word-break:keep-all}
+.bp-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin-top:16px}
+.bp-card{display:flex;flex-direction:column;min-width:0;background:var(--paper);border:1px solid var(--line2);border-radius:var(--r);padding:16px}
+.bp-card.now{border:2px solid var(--accent);padding:15px}
+.bp-card.next{border:2px solid var(--leaf);padding:15px}
+.bp-card .bp-pic{width:62%;margin:12px auto 14px}
+.bp-card.past .wb-cover{opacity:.55}
+.bp-wk{display:flex;justify-content:space-between;align-items:center;min-height:24px;font-size:13px;font-weight:700;color:var(--sub)}
+.bp-tag{padding:2px 10px;border-radius:999px;background:var(--bg2);color:var(--sub);font-size:12px}
+.bp-tag.now{background:var(--accent);color:var(--on-accent)}
+.bp-tag.next{background:var(--leaf);color:var(--on-accent)}
+.bp-theme{font-size:13px;color:var(--sub);word-break:keep-all}
+.bp-card .bp-title{margin-top:2px;font-size:17px}
+.bp-card .bp-by{font-size:13px}
+.bp-card dl{margin-top:10px;display:grid;grid-template-columns:44px minmax(0,1fr);gap:4px 8px;font-size:13px;line-height:1.6}
+.bp-card dt{font-weight:700;color:var(--sub)}
+.bp-card dd{margin:0;word-break:keep-all;overflow-wrap:anywhere}
+.bp-card .bp-links{margin-top:auto;padding-top:8px}
+.bp-card .bp-links a{font-size:13px}
+.bp-task{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:16px}
+.bp-task .panel{font-size:14px;line-height:1.7;word-break:keep-all;overflow-wrap:anywhere}
+.bp-task .wide{grid-column:1/-1}
+.bp-task h5{font-size:17px;margin-bottom:8px}
+.bp-task p + p{margin-top:10px}
+.bp-daily{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 28px}
+.bp-daily b{display:block;font-size:15px}
+.bp-daily span{display:block;color:var(--accent);font-size:13px;font-weight:700}
+.bp-flow + .bp-flow{margin-top:10px;padding-top:0;border-top:0}
+.bp-flow{margin-top:16px;padding-top:14px;border-top:1px solid var(--line2);color:var(--sub)}
+@media (max-width:1000px){.bp-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.bp-in{grid-template-columns:120px minmax(0,1fr);gap:0 16px}}
+@media (max-width:760px){.wb-two,.bp-top,.bp-task,.bp-daily{grid-template-columns:minmax(0,1fr)}.wb-two{gap:10px}.wb-cls{padding:12px 14px}.bp-h{margin-top:36px}}
+@media (max-width:620px){.bp-grid{grid-template-columns:minmax(0,1fr);gap:12px}.bp-in .wb-cover{grid-row:1}.bp-in .bp-links{grid-column:1/-1}
+  .bp-card{display:grid;grid-template-columns:92px minmax(0,1fr);gap:0 14px;align-content:start}
+  .bp-card .bp-wk{grid-column:1/-1;margin-bottom:10px}.bp-card .bp-pic{width:100%;margin:0}.bp-card dl,.bp-card .bp-links{grid-column:1/-1}}
 .tasks{grid-template-columns:repeat(auto-fill,minmax(220px,1fr))}
 .task{position:relative;background:var(--panel);border:1px solid var(--line2);border-radius:var(--r);padding:16px;display:flex;flex-direction:column;gap:10px;min-height:178px;transition:border-color .2s,transform .2s;box-shadow:var(--shadow)}
 .task:hover{transform:translateY(-2px)}
@@ -698,6 +776,7 @@ body.guest #nav a.guest-only,body.guest #bnav a.guest-only{display:inline-block}
 @media (max-width:560px){.rp-act{margin-left:0}.rp-seg button{padding:6px 11px}}
 /* ===== R8 관리자 화면 ===== */
 #authArea .tag{white-space:nowrap}
+#authArea .muted{max-width:9em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .adm-top{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:16px;margin-bottom:16px;align-items:start}
 .adm-wait{display:flex;align-items:center;gap:18px;flex-wrap:wrap}
 .adm-wait .n{font-family:var(--serif);font-size:56px;line-height:1;color:var(--accent);font-weight:600}
@@ -822,7 +901,7 @@ body.guest #nav a.guest-only,body.guest #bnav a.guest-only{display:inline-block}
   <div class="wrap bar">
     <a class="logo" href="#home"><b>恩</b><div><span>은혜의 홈스쿨</span><small>일곱 갈래로 자라는 우리 숲</small></div></a>
     <nav id="nav" aria-label="주 메뉴">
-      <a href="#home">홈</a><a class="app" href="#today">오늘 한 일</a><a class="app" href="#plan">일정 계획</a><a class="app" href="#growth">성장 나무</a><a class="app" href="#album">사진첩</a><a class="app" href="#more">설정·보상</a><a class="guest-only" href="?demo=1#today">체험해 보기</a><a href="#teach" id="navTeach" style="display:none">학습자 가정</a><a href="#admin" id="navAdmin" style="display:none">관리자<span class="nbadge" id="pendBadge" hidden></span></a>
+      <a href="#home">홈</a><a class="app" href="#today">오늘 한 일</a><a class="app" href="#learn" data-learn="name"></a><a class="app" href="#plan">일정 계획</a><a class="app" href="#growth">성장 나무</a><a class="app" href="#album">사진첩</a><a class="app" href="#more">설정·보상</a><a class="guest-only" href="?demo=1#today">체험해 보기</a><a href="#teach" id="navTeach" style="display:none">학습자 가정</a><a href="#admin" id="navAdmin" style="display:none">관리자<span class="nbadge" id="pendBadge" hidden></span></a>
     </nav>
     <div class="bar-r" style="display:flex;gap:10px;align-items:center">
       <button class="btn sm lock-chip" id="lockChip" hidden onclick="lockNow()" title="부모님 확인 잠금을 지금 다시 걸어요">부모 모드 · 잠그기</button>
@@ -965,6 +1044,7 @@ body.guest #nav a.guest-only,body.guest #bnav a.guest-only{display:inline-block}
     <div id="noticeBox"></div>
     <div id="viewBanner"></div>
     <div id="teachNotes"></div>
+    <section class="panel wb" id="weekBooks" aria-labelledby="wbTitle" hidden></section>
     <div class="panel verse fade">
       <div class="q">“</div>
       <div style="flex:1;min-width:200px">
@@ -975,6 +1055,14 @@ body.guest #nav a.guest-only,body.guest #bnav a.guest-only{display:inline-block}
 
     <div id="bulkHostToday"></div>
     <div id="taskGroups"></div>
+  </section>
+
+  <!-- 배움 안내: 이름은 LEARN, 과목은 SUBJECTS 에서 채워요 -->
+  <section class="page" id="page-learn">
+    <span class="eyebrow" id="learnDay"></span>
+    <h2 class="sec" data-learn="name"></h2>
+    <p class="sec-lead" data-learn="lead"></p>
+    <div id="learnBody"></div>
   </section>
 
   <!-- 일정 계획 -->
@@ -1168,7 +1256,7 @@ body.guest #nav a.guest-only,body.guest #bnav a.guest-only{display:inline-block}
 <footer><div class="wrap">© 은혜의 홈스쿨 · 오늘도 한 뼘씩 자라요</div></footer>
 
 <nav class="bottom-nav" id="bnav" aria-label="아래 메뉴">
-  <a href="#home"><b aria-hidden="true">恩</b>홈</a><a class="app" href="#today"><b aria-hidden="true">今</b>한 일</a><a class="app" href="#plan"><b aria-hidden="true">計</b>계획</a><a class="app" href="#growth"><b aria-hidden="true">林</b>숲</a><a class="app" href="#album"><b aria-hidden="true">錄</b>사진첩</a><a class="app" href="#more"><b aria-hidden="true">設</b>설정</a><a class="guest-only" href="?demo=1#today"><b aria-hidden="true">試</b>체험</a>
+  <a href="#home"><b aria-hidden="true">恩</b>홈</a><a class="app" href="#today"><b aria-hidden="true">今</b>한 일</a><a class="app" href="#learn"><b aria-hidden="true">學</b><span data-learn="menu"></span></a><a class="app" href="#plan"><b aria-hidden="true">計</b>계획</a><a class="app" href="#growth"><b aria-hidden="true">林</b>숲</a><a class="app" href="#album"><b aria-hidden="true">錄</b>사진첩</a><a class="app" href="#more"><b aria-hidden="true">設</b>설정</a><a class="guest-only" href="?demo=1#today"><b aria-hidden="true">試</b>체험</a>
 </nav>
 
 <!-- R11 첫 화면 배경음악(R12.2: 로그인한 회원도): 첫 화면(#home)에서만 보이고, 처음 누르거나 키를 칠 때 작게 시작해요. 곡 출처·라이선스는 docs/MUSIC-LICENSE.md -->
@@ -1834,7 +1922,7 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','
 /* R12.1 보안(review-r12 M1): 버튼 동작을 onclick="함수('값')" 글자로 조립하지 않아요.
    on('함수', 값…)이 data-on·data-a(JSON, esc)를 붙이고, 아래 위임 처리기가 허용된 함수만 불러요.
    값 자리의 '$v' = 입력칸 값(체크칸은 checked) · '$e' = 이벤트. */
-const ACTS = new Set(['pickKid','approve','upload','uncheck','openPhoto','tMark','tUnmark','tNoteDel','toggleEvent','delEvent','togglePick','logGoal','delGoal','redeem','rpSet','rpChoosePhotos','saveCap','removePhoto','renameKid','removeKid','removeReward','setTask','setTaskKids','toggleDay','viewFamily','delNotice','admSet','setMember','openMember','adminResetMail','albTab','movePhoto','openVideo','removeVideo','moveVideo','addVideo','albNav']);
+const ACTS = new Set(['pickKid','approve','upload','uncheck','openPhoto','tMark','tUnmark','tNoteDel','toggleEvent','delEvent','togglePick','logGoal','delGoal','redeem','rpSet','rpChoosePhotos','saveCap','removePhoto','renameKid','removeKid','removeReward','setTask','setTaskKids','toggleDay','viewFamily','delNotice','admSet','setMember','openMember','adminResetMail','albTab','movePhoto','openVideo','removeVideo','moveVideo','addVideo','albNav','wbPick']);
 const on = (fn, ...a) => ` data-on="${esc(fn)}" data-a="${esc(JSON.stringify(a))}"`;
 const onChg = (fn, ...a) => ` data-chg="${esc(fn)}" data-a="${esc(JSON.stringify(a))}"`;
 function runAct(el, name, ev){
@@ -2504,6 +2592,119 @@ const dayNo = ds => { const [y, m, d] = ds.split('-').map(Number); return Math.f
 // 보고 있는 날짜의 말씀 (R12.1 review-r12 S3: 모든 날짜를 같은 기준으로 — '오늘'만 한국 날짜로 바꾸면 해외에서 이틀 겹쳤어요)
 const verseFor = ds => verseOn(ds);
 const verseOn = ds => { const n = VERSES.length, i = ((dayNo(ds) % n) + n) % n; return { text: VERSES[i][0], ref: VERSES[i][1] }; };
+/* ========== R22 배움 안내 ==========
+   · 화면 이름은 여기 한 곳에만 있어요(위 메뉴·아래 메뉴·제목·오늘 카드 단추). menu 는 휴대폰 아래 메뉴의 짧은 이름이에요. */
+const LEARN = { name:'배움 안내', menu:'배움', lead:'과목마다 지금 하는 것과 다음에 준비할 것을 알려 드려요.' };
+document.querySelectorAll('[data-learn]').forEach(e => { e.textContent = LEARN[e.dataset.learn]; });
+/* ========== R20 이번 주 책과 과제 ==========
+   · 트리비움 멘토스쿨 2027년 1월과 2월 운영안의 내용을 보여 주기만 해요. 서버·가정 기록·아이들 할 일에는 아무것도 쓰지 않아요.
+   · 오늘 한 일의 짧은 카드는 보고 있는 날짜(curDate)를, 배움 안내의 멘토스쿨 구역(R21)은 오늘 날짜를 따라가요. 카드는 12/29 전과 2/28 뒤에는 숨어요.
+   · from 읽기 시작 · to 완독 · meet 모임 날(no 가 있으면 모임 없는 날과 까닭) · zoom 그 달의 몇 번째 모임 · with 그 모임에서 함께 다루는 책 · isbn 운영안과 같은 판(표지 파일 이름) · shop 알라딘 상품 번호(docs/BOOK-COVERS.md) */
+const ASSETS = (/\/beta\/(index\.html)?$/.test(location.pathname) ? '../' : '') + 'assets/';   // 표지·음악 파일이 있는 곳(beta 에서는 ../)
+const WB_FROM = '2026-12-29', WB_TO = '2027-02-28';
+const WB_CLASSES = [
+  { id:'basic', name:'기초반', who:'수요반, 2027년 기준 초6~중2', time:'오후 7~9시', essay:'2400자', books:[
+    { m:1, w:1, theme:'뜻을 세운 사람들', title:'백악관을 기도실로 만든 대통령 링컨', by:'전광', pub:'생명의말씀사', pages:240, isbn:'9788904110629', shop:398243, from:'2026-12-29', to:'2027-01-05', meet:'2027-01-06', zoom:1, essay:'인물이 세운 뜻과 그 뜻을 지킨 행동을 구분해요. 올해 이루고 싶은 목표 하나를 정하고 그 이유를 써요.' },
+    { m:1, w:2, theme:'목표를 계획으로 바꾸기', title:'어려움을 현명하게 해결하는 법', by:'알랭 드 보통·인생학교', pub:'미래엔아이세움', pages:156, isbn:'9791173474774', shop:362164959, from:'2027-01-07', to:'2027-01-13', meet:'2027-01-13', no:'캠프 주간', camp:'1/10~11 원주 캠프', essay:'개인 독서와 네 가지 매일 과제를 해요. 큰 목표를 이번 달과 이번 주에 할 일로 나누고, 막힐 만한 지점과 넘어갈 방법을 미리 적어요.' },
+    { m:1, w:3, theme:'실패하며 배우기', title:'바람을 길들인 풍차소년', by:'윌리엄 캄쾀바·브라이언 밀러', pub:'서해문집', pages:312, isbn:'9788974834128', shop:4875682, from:'2027-01-14', to:'2027-01-19', meet:'2027-01-20', zoom:2, with:'두 번째와 세 번째 책을 함께 다뤄요', essay:'실패를 다음 시도를 위한 자료로 바꾸어 기록해요.' },
+    { m:1, w:4, theme:'끝까지 가는 이야기', title:'80일간의 세계 일주', by:'쥘 베른', pub:'푸른숲주니어', pages:236, isbn:'9788971847022', shop:874247, from:'2027-01-21', to:'2027-01-26', meet:'2027-01-27', zoom:3, essay:'주인공이 포기할 뻔한 순간과 내 경험을 비교하고 한 달의 실행 기록을 고쳐요.' },
+    { m:2, w:1, theme:'이웃을 품은 사람들', title:'사흘만 볼 수 있다면', by:'헬렌 켈러', pub:'두레', pages:215, isbn:'9788991550506', shop:33469420, from:'2027-01-28', to:'2027-02-02', meet:'2027-02-03', zoom:1, essay:'인물이 상대의 필요를 어떻게 알아차렸는지 찾아요. 이번 주에 내가 먼저 다가갈 한 사람을 정해요.' },
+    { m:2, w:2, theme:'내 마음과 친구의 마음', title:'10대를 위한 데일 카네기 인간관계론', by:'데일 카네기', pub:'책이라는신화', pages:240, isbn:'9791198268761', shop:328190789, from:'2027-02-04', to:'2027-02-10', meet:'2027-02-10', no:'설 연휴 주간', essay:'개인 독서와 네 가지 매일 과제를 해요. 설 연휴에 가족의 말을 듣고 느낀 마음을 어휘력 사전에 낱말로 옮겨요.' },
+    { m:2, w:3, theme:'생명을 이해하는 눈', title:'제인 구달: 침팬지와 함께한 나의 인생', by:'제인 구달', pub:'사이언스북스', pages:221, isbn:'9788983711694', shop:577131, from:'2027-02-11', to:'2027-02-16', meet:'2027-02-17', zoom:2, with:'두 번째와 세 번째 책을 함께 다뤄요', essay:'겉으로 본 행동과 내가 짐작한 마음을 구분해 관찰 기록을 써요.' },
+    { m:2, w:4, theme:'관계가 남기는 것', title:'창가의 토토', by:'구로야나기 테츠코', pub:'김영사', pages:352, isbn:'9788934996309', shop:195834968, from:'2027-02-18', to:'2027-02-26', meet:'2027-02-24', no:'캠프 주간', camp:'2/27~28 캠프', essay:'나를 자라게 한 관계 하나를 책의 장면과 비교해요. 고마운 마음을 편지 형식으로 담아 캠프에서 나눠요.' }
+  ] },
+  { id:'adv', name:'심화반', who:'금요반, 2027년 기준 중3~고1', time:'오후 8~10시', essay:'4800자', books:[
+    { m:1, w:1, theme:'왜 가려 하는가', title:'청소년을 위한 빅터 프랭클의 죽음의 수용소에서', by:'빅터 프랭클', pub:'청아출판사', pages:212, isbn:'9788936811853', shop:278180620, from:'2026-12-29', to:'2027-01-07', meet:'2027-01-08', zoom:1, essay:'12월에 정리한 삶의 목적을 올해의 목표로 옮겨요. 목표와 그 목표를 세운 이유를 구분해 써요.' },
+    { m:1, w:2, theme:'목표를 실행으로', title:'원씽', by:'게리 켈러·제이 파파산', pub:'비즈니스북스', pages:280, isbn:'9788997575169', shop:331475851, from:'2027-01-09', to:'2027-01-15', meet:'2027-01-15', no:'캠프 주간', camp:'1/10~11 원주 캠프', essay:'개인 독서와 네 가지 매일 과제를 해요. 저자의 주장과 근거가 나에게 맞는지 따져 보고 4주 실행 계획과 점검 기준을 세워요.' },
+    { m:1, w:3, theme:'시도하고 고치는 사람들', title:'파인만 씨, 농담도 잘하시네! 1', by:'리처드 파인만', pub:'사이언스북스', pages:229, isbn:'9788983710444', shop:234260, from:'2027-01-16', to:'2027-01-21', meet:'2027-01-22', zoom:2, with:'두 번째와 세 번째 책을 함께 다뤄요', essay:'시도와 결과를 기록하고 계획을 바꾼 이유를 분석해요.' },
+    { m:1, w:4, theme:'목표를 묻는 고전', title:'노인과 바다', by:'어니스트 헤밍웨이', pub:'민음사', pages:204, isbn:'9788937462788', shop:14522431, from:'2027-01-23', to:'2027-01-28', meet:'2027-01-29', zoom:3, essay:'성공과 실패의 기준을 다시 정의하고 한 달의 실행 결과를 평가해요.' },
+    { m:2, w:1, theme:'상처를 지나 이웃에게', title:'꽤 괜찮은 해피엔딩', by:'이지선', pub:'문학동네', pages:248, isbn:'9788954686266', shop:293274240, from:'2027-01-30', to:'2027-02-04', meet:'2027-02-05', zoom:1, essay:'도움을 주는 일과 함께 사는 일의 차이를 정리해요. 내가 받은 도움을 하나의 사례로 분석해요.' },
+    { m:2, w:2, theme:'공감하고 말하는 법', title:'데일 카네기 인간관계론', by:'데일 카네기', pub:'현대지성', pages:352, isbn:'9791187142560', shop:209457983, from:'2027-02-06', to:'2027-02-12', meet:'2027-02-12', no:'설 연휴 주간', essay:'개인 독서와 네 가지 매일 과제를 해요. 책의 대화법 하나를 설 연휴에 써 보고 상대의 반응을 기록해요.' },
+    { m:2, w:3, theme:'과학이 본 관계', title:'다정한 것이 살아남는다', by:'브라이언 헤어·버네사 우즈', pub:'디플롯', pages:396, isbn:'9791197413025', shop:276088365, from:'2027-02-13', to:'2027-02-18', meet:'2027-02-19', zoom:2, with:'두 번째와 세 번째 책을 함께 다뤄요', essay:'공감은 타고나는지 훈련되는지 근거를 들어 논해요.' },
+    { m:2, w:4, theme:'타인의 마음을 읽는 소설', title:'사람은 무엇으로 사는가', by:'레프 톨스토이', pub:'현대지성', pages:240, isbn:'9791191280630', shop:262662801, from:'2027-02-20', to:'2027-02-26', meet:'2027-02-26', no:'캠프 주간', camp:'2/27~28 캠프', essay:'인물의 마음이 드러난 장면을 근거로 공감의 조건을 정리해요. 한 달 동안 달라진 나의 대화를 평가해 캠프에서 발표해요.' }
+  ] }
+];
+const WB_MONTHS = {
+  1:{ skill:'목표실행 역량', line:'뜻을 세우고 끝까지 걷다', ask:'나는 무엇을 향해 가며, 막혔을 때 어떻게 다시 시작하는가?', daily:'오늘 목표를 위해 한 일은 무엇인가? 어디에서 막혔는가? 내일 다시 시작할 한 걸음은 무엇인가?' },
+  2:{ skill:'관계공감 역량', line:'마음을 읽고 말을 건네다', ask:'나는 다른 사람의 마음을 어떻게 알아차리고 어떻게 다가가는가?', daily:'오늘 누구의 마음을 알아차렸는가? 어떤 말이 힘이 되었고 어떤 말이 아쉬웠는가? 내일 누구에게 먼저 다가갈 것인가?' }
+};
+const WB_DAILY = [
+  ['어휘력 사전', '책에서 고른 말의 뜻, 문맥에서의 쓰임, 내가 만든 문장을 기록해요.', '매일 1개 이상'],
+  ['아포리즘', '책의 문장 속에서 오늘의 아포리즘을 찾아 기록하고 나의 아포리즘으로 패러프레이징해요.', '매일 1개 이상'],
+  ['질문 노트', '질문 노트의 항목을 따라 오프라인 워크시트에 질문을 만들고 자신만의 답변을 직접 적어 본 후 인공지능에게 질문을 던져 답을 생성해 봐요. 생성된 답변을 읽고 추가적으로 답변을 이어가 봐요.', '매일 1개 이상'],
+  ['트리비움 다이어리', '트리비움의 모든 항목을 채워가는 것을 1월과 2월의 목표로 삼아 봐요. 다양한 항목으로 하루의 나를 돌아봐요.', '모든 항목, 매일']
+];
+const WB_FLOW = '책을 읽으면서 낯선 낱말과 중요한 장면에 표시해요. 어휘력 사전으로 뜻을 확인하고 아포리즘으로 생각을 짧게 정리해요. 질문 노트에 남은 의문을 적고 트리비움 다이어리에 오늘의 배움과 실천을 기록해요. 모임이 없는 주에도 이어 가고, 분량은 학생의 수준에 맞춰 조정해요.';
+const WB_FLOW2 = '매일 과제는 Zoom 모임이 있는 날과 없는 날 모두 적용해요. 해당 주의 책을 완독한 뒤에도 같은 책의 근거를 다시 확인하거나 앞서 읽은 책과 비교하며 기록해요. 다이어리의 기존 양식이 있으면 그 양식을 활용해요.';
+const WB_TIPS = { '9788997575169':'도서관 책은 표지가 다를 수 있어요.', '9788904110629':'같은 제목이 여러 가지예요. 240쪽 책을 골라 주세요.' };   // 빌리거나 살 때 알아 둘 점(isbn 별)
+const WB_BRING = 'Zoom 모임에는 해당 주의 도서와 매일 학습이 작성된 워크북을 준비해요. 모이지 않는 주에 작성한 기록도 다음 모임에서 함께 다뤄요.';
+const WB_CAMPS = [
+  { name:'1월 캠프', when:'1/10(일) 오후 6시부터 1/11(월) 오후 1시까지, 원주', what:'11월에 찾은 나의 성장 조건과 12월에 시험한 생활관리 방법을 연결해 발표해요.', bring:'11월과 12월의 모든 과제가 담긴 워크북과 도서' },
+  { name:'2월 캠프', when:'2/27(토)부터 2/28(일)까지, 1박 2일', what:'1월에 세운 목표의 실행 기록과 2월에 연습한 공감과 대화를 연결해 발표해요.', bring:'1월과 2월의 모든 과제가 담긴 워크북과 도서' }
+];
+const wbDay = ds => { const d = parse(ds); return `${d.getMonth()+1}/${d.getDate()}(${DOW[d.getDay()]})`; };
+const wbNow = (c, ds) => ds < WB_FROM || ds > WB_TO ? null : c.books.filter(b => b.from <= ds).pop() || null;
+const wbNext = (c, ds) => c.books.find(b => b.from > ds) || null;
+const wbReady = b => { const d = parse(b.from); d.setDate(d.getDate() - 1); return fmt(d); };   // 읽기 시작 전날까지 준비
+const wbMeet = (c, b) => b.no ? `${wbDay(b.meet)} 모임 없음, ${b.no}${b.camp ? ` · ${b.camp}` : ''}` : `${wbDay(b.meet)} ${c.time}, Zoom ${b.zoom}차${b.with ? ` · ${b.with}` : ''}`;
+const wbBy = b => esc(`${b.by}, ${b.pub}, ${b.pages}쪽`);
+const wbIsbn = b => `<div class="bp-isbn">ISBN <span>${b.isbn}</span></div>${WB_TIPS[b.isbn] ? `<div class="bp-tip">${WB_TIPS[b.isbn]}</div>` : ''}`;
+const wbCover = b => `<img class="wb-cover" src="${ASSETS}books/${b.isbn}.jpg" alt="${esc(b.title)} 책표지" width="300" height="450" loading="lazy" decoding="async">`;
+const wbLinks = b => `<div class="bp-links">${[['파주 도서관에서 찾기', 'https://lib.paju.go.kr/jalib/menu/10057/program/30005/plusSearchResultList.do?searchType=DETAIL&searchCategory=ALL&searchKey5=ISBN&searchKeyword5=' + b.isbn], ['서점에서 보기', 'https://www.aladin.co.kr/shop/wproduct.aspx?ItemId=' + b.shop]].map(([t, u]) => `<a href="${esc(u)}" target="_blank" rel="noopener noreferrer" aria-label="${esc(b.title)} ${t} (새 창)">${t}</a>`).join('')}</div>`;
+/* 오늘 한 일의 짧은 카드: 보고 있는 날짜(curDate)를 따라가요 */
+function wbHTML(ds){
+  return `<div class="wb-top"><h3 id="wbTitle">${ds === fmt(new Date()) ? '이번 주' : '이날의'} 책과 과제</h3><span class="wb-src">트리비움 멘토스쿨</span></div>
+    <div class="wb-two">${WB_CLASSES.map(c => { const b = wbNow(c, ds), n = wbNext(c, ds); return `<div class="wb-cls" data-wb="${c.id}">
+      ${wbCover(b)}<div><div class="wb-who">${c.name}</div><div class="wb-book">${esc(b.title)}</div><div class="wb-due"><b>${wbDay(b.to)}까지</b> 다 읽어요</div></div>
+      <div class="wb-next">${n ? `다음 책 · ${esc(n.title)}` : '1·2월의 마지막 책이에요'}</div></div>`; }).join('')}</div>
+    <p class="wb-line"><b>매일 네 가지 (월~금):</b> ${WB_DAILY.map(([n]) => n.replace(' ', '&nbsp;')).join('&nbsp;· ')}</p>
+    <a class="btn wb-go" href="#learn">${LEARN.name}에서 자세히 보기</a>`;
+}
+function renderWeekBooks(){
+  const el = $('weekBooks'), show = curDate >= WB_FROM && curDate <= WB_TO, key = curDate + ' ' + fmt(new Date());
+  if (el.dataset.day === key) return;   // 같은 날을 다시 그릴 때(체크·열매)는 그대로 둬요
+  el.dataset.day = key; el.hidden = !show; el.innerHTML = show ? wbHTML(curDate) : '';
+}
+/* 트리비움 멘토스쿨 구역: 오늘 날짜를 따라가요. 고른 반은 이 기기에만 기억하고(localStorage 'eh.wbClass') 가정 기록에는 쓰지 않아요 */
+let wbCls = null;
+function wbPick(id){ wbCls = id; try { localStorage.setItem('eh.wbClass', id); } catch(e) {} renderLearn(); document.querySelector(`#bpSeg [data-cls="${wbCls}"]`)?.focus({ preventScroll:true }); }
+function mentorHTML(ds){
+  if (!wbCls) try { wbCls = localStorage.getItem('eh.wbClass'); } catch(e) {}
+  const c = WB_CLASSES.find(x => x.id === wbCls) || WB_CLASSES[0], now = wbNow(c, ds), next = wbNext(c, ds);
+  const big = (b, id, name, none) => `<section class="panel bp-big ${id}" data-bp="${id}"><h4>${name}</h4>${b ? `<div class="bp-in">${wbCover(b)}<div>
+      <div class="bp-title">${esc(b.title)}</div><div class="bp-by">${wbBy(b)}</div>${wbIsbn(b)}
+      ${id === 'next' ? `<div class="bp-ready">${wbDay(wbReady(b))}까지 준비해 주세요</div>` : ''}
+      <div class="bp-read">${wbDay(b.from)}부터 <b>${wbDay(b.to)}까지</b> 다 읽어요</div></div>${wbLinks(b)}</div>` : `<p class="bp-none">${none}</p>`}</section>`;
+  const card = b => { const st = b === now ? 'now' : b === next ? 'next' : b.from <= ds ? 'past' : ''; return `<article class="bp-card ${st}" data-isbn="${b.isbn}">
+      <div class="bp-wk"><span>${b.m}월 ${b.w}주</span>${st ? `<span class="bp-tag ${st}">${{ now:'이번 주', next:'다음 주', past:'지난 책' }[st]}</span>` : ''}</div>
+      <div class="bp-pic">${wbCover(b)}</div>
+      <div><div class="bp-theme">${esc(b.theme)}</div><div class="bp-title">${esc(b.title)}</div><div class="bp-by">${wbBy(b)}</div>${wbIsbn(b)}</div>
+      <dl><dt>읽기</dt><dd class="bp-span">${wbDay(b.from)}~${wbDay(b.to)}</dd><dt>모임</dt><dd class="bp-meet">${esc(wbMeet(c, b))}</dd><dt>에세이</dt><dd class="bp-essay">${esc(b.essay)}</dd></dl>${wbLinks(b)}</article>`; };
+  return `<div class="bp-pick"><div class="rp-seg" id="bpSeg" role="group" aria-label="반 고르기">${WB_CLASSES.map(x => `<button type="button" data-cls="${x.id}"${on('wbPick', x.id)} aria-pressed="${x === c}">${x.name}</button>`).join('')}</div><span class="bp-who" id="bpWho">${c.who} · 모임 ${c.time}</span></div>
+    ${ds > WB_TO ? '<div class="panel bp-end">1·2월 책 읽기가 모두 끝났어요. 읽은 책은 아래에서 다시 볼 수 있어요.</div>'
+      : `<div class="bp-top">${big(now, 'now', '이번 주', `${wbDay(WB_FROM)}에 첫 책을 시작해요.`)}${big(next, 'next', '다음 주', '1·2월의 마지막 책을 읽고 있어요. 이 계획에는 다음 책이 없어요.')}</div>`}
+    <p class="bp-lib">파주시중앙도서관 누리집에서 파주시 도서관 전체를 찾아요.</p>
+    ${[1, 2].map(m => `<h4 class="bp-h">${m}월의 책</h4><p class="bp-sub" data-month="${m}"><b>${WB_MONTHS[m].skill}</b> · ${WB_MONTHS[m].line}<br>${WB_MONTHS[m].ask}</p>
+    <div class="bp-grid">${c.books.filter(b => b.m === m).map(card).join('')}</div>`).join('')}
+    <h4 class="bp-h" id="bpTask">과제 안내</h4>
+    <div class="bp-task">
+      <div class="panel wide"><h5>매일 네 가지 (월~금)</h5><ul class="bp-daily">${WB_DAILY.map(([n, t, amt]) => `<li><b>${n}</b>${t}<span>${amt}</span></li>`).join('')}</ul>
+        <p class="bp-flow">${WB_FLOW}</p><p class="bp-flow">${WB_FLOW2}</p></div>
+      <div class="panel" data-task="essay"><h5>에세이</h5><p>책을 다 읽으면 멘토스쿨 홈페이지에 에세이를 써요.</p><p>${WB_CLASSES.map(x => `${x.name} <b>${x.essay}</b>`).join(' · ')}</p></div>
+      <div class="panel" data-task="meet"><h5>모임에 가져올 것</h5><p>${WB_BRING}</p></div>
+      ${[1, 2].map(m => `<div class="panel" data-ask="${m}"><h5>${m}월에 떠올릴 질문</h5><p>${WB_MONTHS[m].daily}</p></div>`).join('')}
+      ${WB_CAMPS.map(k => `<div class="panel" data-task="camp"><h5>${k.name}</h5><p><b>${k.when}</b></p><p>${k.what}</p><p>준비물: ${k.bring}</p></div>`).join('')}
+    </div>`;
+}
+/* 과목 목록: 한 줄이 한 구역이에요. 과목을 더할 때는 { id, title 과목 이름, sub 한 줄 설명, html: ds => 내용 } 을 한 줄 더 넣어요(ds 는 오늘 날짜) */
+const SUBJECTS = [
+  { id:'mentor', title:'트리비움 멘토스쿨', sub:'1·2월 책과 과제', html: mentorHTML }
+];
+function renderLearn(){
+  const ds = fmt(new Date());
+  $('learnDay').textContent = `오늘 ${wbDay(ds)} 기준`;
+  $('learnBody').innerHTML = SUBJECTS.map(s => `<section class="subj" data-subj="${esc(s.id)}"><h3 class="subj-h">${esc(s.title)}</h3><p class="bp-sub">${esc(s.sub)}</p>${s.html(ds)}</section>`).join('');
+}
 /* ========== 오늘의 할 일 ========== */
 /* R14: 한 과제에 사진 여러 장 — 그날·그 아이·그 과제 사진을 모두 보여 줘요(체크에 적힌 대표 사진이 맨 앞) */
 function taskPhotos(day, kidId, taskId, first){
@@ -2520,7 +2721,7 @@ async function renderToday(){
   const ro = readOnly();
   $('todayTitle').textContent = ro ? `${viewName}의 오늘` : '오늘, 내가 해낸 일들';
   $('todayLead').textContent = ro ? (canTeach() ? `${viewName} 학습자 가정의 기록이에요. 선생님은 과제 확인·칭찬 열매·멘트를 남길 수 있어요(가정의 기록은 고치지 않아요).` : `${viewName} 아이들이 이날 올린 기록이에요. 다른 가정의 기록은 볼 수만 있어요.`) : '할 일을 마치면 결과물(노트, 문제집, 일기)을 사진으로 올려 주세요. 사진이 올라가면 자동으로 체크되고, 부모님이 확인하면 칭찬 열매가 맺혀요.';
-  renderNotices(); renderViewBanner(); renderTeachNotes();
+  renderNotices(); renderViewBanner(); renderTeachNotes(); renderWeekBooks();
   const d = parse(curDate), k = kid();
   $('dateLabel').textContent = `${d.getMonth()+1}월 ${d.getDate()}일 ${DOW[d.getDay()]}요일`;
   { const v = verseFor(curDate); $('verseText').textContent = v.text; $('verseRef').textContent = `${curDate === fmt(new Date()) ? '오늘의 암송 말씀' : '이날의 암송 말씀'} · ${v.ref} · 개역한글`; }
@@ -3937,7 +4138,7 @@ function renderCtas(ready){
 }
 
 /* ========== 화면 전환·모션 ========== */
-const PAGES = ['home','today','plan','growth','report','album','more','teach','admin'];
+const PAGES = ['home','today','learn','plan','growth','report','album','more','teach','admin'];
 let lastRoute = null;
 function skipToMain(){
   // 주소의 #으로 화면을 바꾸는 앱이라 href="#main"을 쓰면 홈으로 가 버려요 → 초점만 본문 첫 제목으로 옮겨요
@@ -3964,7 +4165,7 @@ function route(){
   if (p === 'home') { observeFade(); return; }
   if (p !== 'today' && p !== prevRoute) window.scrollTo(0, 0);   // R17: 다른 페이지로 옮길 때만 맨 위로 — 같은 페이지에서 다시 그릴 때(앨범 옮기기·지우기, 보상 교환, 칭찬 열매, 아이 바꾸기, 설정)는 보던 자리에 있어요
   bulkMount(p);
-  ({ today:renderToday, plan:renderPlan, growth:renderGrowth, report:renderReport, album:renderAlbum, more:renderMore, teach:renderTeach, admin:renderAdmin })[p]();
+  ({ today:renderToday, learn:renderLearn, plan:renderPlan, growth:renderGrowth, report:renderReport, album:renderAlbum, more:renderMore, teach:renderTeach, admin:renderAdmin })[p]();
   refreshLockUI();
   if (p === 'more' && !parentOpen() && $('dlg').hidden && prevRoute !== 'more') unlockMore();
   observeFade();
@@ -3981,7 +4182,7 @@ window.addEventListener('hashchange', route);
      (스크롤만으로는 브라우저가 소리를 허락하지 않을 수 있어요 — 그러면 다음 탭·클릭 때 시작해요.)
    · 오른쪽 아래 '배경음악' 버튼으로 끄고 켜요. 끈 상태는 이 기기에 기억해요(localStorage 'eh.music' = 'off').
    · 곡: 사티 「짐노페디 1번」(CC0 녹음) — docs/MUSIC-LICENSE.md. 파일은 저장소 맨 위 assets/music/ 에 있어요(beta 에서는 ../). */
-const MUSIC_SRC = (/\/beta\/(index\.html)?$/.test(location.pathname) ? '../' : '') + 'assets/music/gymnopedie-1.mp3', MUSIC_VOL = 0.25;
+const MUSIC_SRC = ASSETS + 'music/gymnopedie-1.mp3', MUSIC_VOL = 0.25;
 const music = { el:null, ctx:null, gain:null, started:false, trying:false, fadeT:0, held:false };
 const musicOff = () => { try { return localStorage.getItem('eh.music') === 'off'; } catch(e) { return false; } };
 const musicAllowed = () => !DEMO && !music.held && !document.hidden;   // R14: 홈페이지 모든 화면에서 이어서 나와요(영상을 보는 동안만 잠깐 쉬어요)
