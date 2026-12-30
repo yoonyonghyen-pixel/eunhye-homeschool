@@ -345,6 +345,13 @@ svg text{font-family:var(--sans)}
 
 /* 더보기 */
 .more{grid-template-columns:1fr 1fr}
+.plan-pick{display:flex;align-items:center;gap:10px 14px;flex-wrap:wrap;margin-bottom:24px;padding:14px 16px}
+.plan-pick[hidden]{display:none}
+#planTitle:has(+[hidden]){margin-bottom:24px}
+.plan-pick label{font-weight:700}
+.plan-pick select{flex:0 1 280px;width:auto;min-width:0;max-width:100%}
+.plan-pick #planMsg{font-size:13px;color:var(--mute)}
+@media (max-width:560px){.plan-pick select{flex:1 1 100%}}
 .list-row{display:flex;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line2)}
 .list-row:last-child{border-bottom:0}
 .list-row .grow{flex:1;min-width:0}
@@ -1069,11 +1076,12 @@ body.guest #nav a.guest-only,body.guest #bnav a.guest-only{display:inline-block}
 
   <!-- 일정 계획 -->
   <section class="page" id="page-plan">
+    <div class="panel plan-pick" id="planPick" hidden><label for="planWho">누구의 일정을 볼까요?</label><select id="planWho" onchange="planPick(this.value)"></select><span id="planMsg" role="status"></span></div>
     <span class="eyebrow">일정 계획</span>
-    <h2 class="sec">한 번 정하면 매일 그 자리에</h2>
-    <p class="sec-lead">매일 같은 시간표는 한 번만 넣으면 날마다 자동으로 나와요. 매주·매달 하는 일은 아래 체크표에서 해낼 때마다 기록해 주세요.</p>
+    <h2 class="sec" id="planTitle">한 번 정하면 매일 그 자리에</h2>
+    <p class="sec-lead" id="planLead">매일 같은 시간표는 한 번만 넣으면 날마다 자동으로 나와요. 매주·매달 하는 일은 아래 체크표에서 해낼 때마다 기록해 주세요.</p>
 
-    <div class="panel fade" style="margin-bottom:18px">
+    <div class="panel fade" id="evForm" style="margin-bottom:18px">
       <h4 style="margin-bottom:10px">일정·시간표 넣기</h4>
       <div class="grid plan-form">
         <div><label class="f" for="evTitle">할 일·일정</label><input type="text" id="evTitle" placeholder="예) 아침 큐티, 피아노 레슨"></div>
@@ -1086,6 +1094,8 @@ body.guest #nav a.guest-only,body.guest #bnav a.guest-only{display:inline-block}
       <div id="repeatExtra" style="margin-top:10px;display:flex;gap:10px;align-items:center;flex-wrap:wrap"></div>
     </div>
 
+    <div class="empty" id="planNone" hidden>등록된 일정이 없어요</div>
+    <div id="planBody">
     <div class="date-nav" style="margin-bottom:14px">
       <button class="btn sm" onclick="shiftWeek(-1)">‹ 지난주</button>
       <strong id="weekLabel" style="font-size:18px"></strong>
@@ -1097,7 +1107,7 @@ body.guest #nav a.guest-only,body.guest #bnav a.guest-only{display:inline-block}
       <div class="panel fade"><h4>이번 주에 할 일 <span class="muted" id="weekRange" style="font-size:12px;font-weight:400"></span></h4><div id="goalsWeek"></div></div>
       <div class="panel fade"><h4>이번 달에 할 일 <span class="muted" id="monthRange" style="font-size:12px;font-weight:400"></span></h4><div id="goalsMonth"></div></div>
     </div>
-    <div class="panel fade" style="margin-top:16px">
+    <div class="panel fade" id="glForm" style="margin-top:16px">
       <h4 style="margin-bottom:10px">매주·매달 할 일 추가 <span class="muted" style="font-size:12px;font-weight:400">· 요일 상관없이 정한 횟수만큼 하면 되는 일 (예: 매주 도서관 1번, 매달 체험학습 2번)</span></h4>
       <div class="grid" style="grid-template-columns:1.4fr .9fr .7fr 1fr 1fr auto;gap:8px;align-items:end">
         <div><label class="f" for="glTitle">할 일</label><input type="text" id="glTitle" placeholder="예) 도서관 가기"></div>
@@ -1109,6 +1119,7 @@ body.guest #nav a.guest-only,body.guest #bnav a.guest-only{display:inline-block}
       </div>
     </div>
     <div class="panel fade" style="margin-top:16px"><h4 style="margin-bottom:6px">고정 일정 목록</h4><div id="fixedList"></div></div>
+    </div>
   </section>
 
   <!-- 성장 나무 -->
@@ -1604,7 +1615,9 @@ function blankState(defaultTasks){
     points:{}, spent:{}, fruitBonus:{}, fruitBack:{}, fruitSpent:{}, rewards:[{id:'r1',name:'주말 가족 영화',cost:20},{id:'r2',name:'좋아하는 간식',cost:8}],
     verse:{ text:'이번 주에 함께 외울 말씀을 적어 주세요. (오른쪽 버튼)', ref:'' } };
 }
+const before19 = new WeakSet();   // 열매 주간 칸(fruitBonus)이 없던 기록 = R19 전 화면이 쓴 것
 function normalize(s){
+  if (!('fruitBonus' in s)) before19.add(s);
   // R12.1 보안(review-r12 M1): id는 ^[a-z0-9_-]{1,40}$만, 색·숫자·날짜는 모양을 확인하고 나머지는 글자로만 다뤄요
   const obj = v => v && typeof v === 'object' && !Array.isArray(v), str = v => String(v ?? '');
   const list = v => Array.isArray(v) ? v.filter(x => obj(x) && okId(x.id)) : [];
@@ -1732,10 +1745,11 @@ async function loadSharedRewards(){
 }
 
 /* R19: 저장은 한 줄을 통째로 써요. 토요일부터 열어 둔 기기가 저장할 때 다른 기기에서 준 열매를 지우지 않게,
-   열매에 관한 칸(SYNC_KEYS)만 저장 직전에 서버 것과 합쳐요: 마지막으로 맞춘 모습(syncBases)에서 이 기기가 바꾼 것만 서버 것에 얹어요. */
+   저장 직전에 서버 것과 합쳐요: 마지막으로 맞춘 모습(syncBases)에서 이 기기가 바꾼 것만 서버 것에 얹어요. 열매에 관한 칸(SYNC_KEYS)은 mergeFruit 의 규칙을 따라요.
+   R23: 나머지 칸(아이·할 일·일정·목표·보상·말씀·PIN·한마디…)도 모두 합쳐요(mergeRest). 전에는 오래 열어 둔 기기가 체크 하나만 해도 다른 기기에서 세운 일정이 사라졌어요. */
 const SYNC_KEYS = ['checks','fruitBonus','fruitBack','fruitSpent'];
 const isObj = v => !!v && typeof v === 'object' && !Array.isArray(v), copyOf = o => JSON.parse(JSON.stringify(o));
-const sameVal = (a, b) => a === b || (isObj(a) && isObj(b) && Object.keys(a).length === Object.keys(b).length && Object.keys(a).every(k => k in b && sameVal(a[k], b[k])));
+const sameVal = (a, b) => a === b || (Array.isArray(a) && Array.isArray(b) && a.length === b.length && a.every((v, i) => sameVal(v, b[i]))) || (isObj(a) && isObj(b) && Object.keys(a).length === Object.keys(b).length && Object.keys(a).every(k => k in b && sameVal(a[k], b[k])));
 function merge3(base, mine, theirs){
   if (sameVal(mine, base)) return theirs;
   if (sameVal(theirs, base)) return mine;
@@ -1764,10 +1778,48 @@ function mergeFruit(base, mine, theirs){
   for (const [key, c] of Object.entries(o.checks)) if (c.ok) { const w = firstWeek(firstWeek(given(mine.checks[key]), given(theirs.checks[key])), o.fruitBack[key]); if (w) c.w = w; else delete c.w; }
   return o;
 }
+/* R23 열매 밖의 칸 합치기. 한쪽만 바꿨으면 바꾼 쪽, 같은 칸을 둘 다 바꿨으면 나중에 저장하는 이 기기 것.
+   목록은 id 로 짝을 지어 하나씩 합쳐요. 한쪽이 지우고 다른 쪽이 고친 것은 남겨요(잃는 것이 더 나빠요). */
+const sorted = v => Array.isArray(v) ? v.map(sorted) : isObj(v) ? Object.fromEntries(Object.keys(v).sort().map(k => [k, sorted(v[k])])) : v;
+function keyed(list){   // id 가 없는 것(옛 목표 기록)은 내용이 이름표예요. 똑같은 것이 여럿이면 번호를 붙여 하나도 줄지 않게
+  const m = new Map(), seen = {};
+  (Array.isArray(list) ? list : []).forEach(x => { const k = isObj(x) && x.id ? 'id ' + x.id : JSON.stringify(sorted(x)); seen[k] = (seen[k] || 0) + 1; m.set(k + ' ' + seen[k], x); });
+  return m;
+}
+function mergeAny(base, mine, theirs){
+  if (sameVal(mine, base)) return theirs;
+  if (sameVal(theirs, base) || theirs === undefined) return mine;
+  if (mine === undefined) return theirs;
+  if (Array.isArray(mine) && Array.isArray(theirs) && [...mine, ...theirs].some(isObj)) {
+    const b = keyed(base), m = keyed(mine), t = keyed(theirs);
+    return [...new Set([...t.keys(), ...m.keys()])].map(k => mergeAny(b.get(k), m.get(k), t.get(k))).filter(v => v !== undefined);
+  }
+  if (isObj(mine) && isObj(theirs)) { const o = {}; new Set([...Object.keys(theirs), ...Object.keys(mine)]).forEach(k => { const v = mergeAny(isObj(base) ? base[k] : undefined, mine[k], theirs[k]); if (v !== undefined) o[k] = v; }); return o; }
+  return mine;
+}
+const WHOLE_KEYS = ['verse','parentPin'];   // 반씩 섞이면 안 되는 것
+// 합친 것을 st 에 넣고, 달라진 칸 이름들을 돌려줘요. 고른 아이(kid)는 이 화면의 것이라 합치지 않아요
+function mergeRest(base, st, srv){
+  const mine = normalize(copyOf(st)), changed = [];
+  new Set([...Object.keys(srv), ...Object.keys(mine)]).forEach(k => {
+    if (SYNC_KEYS.includes(k) || ['points','spent','kid'].includes(k)) return;
+    let v = WHOLE_KEYS.includes(k) && !sameVal(mine[k], base[k]) && mine[k] !== undefined ? mine[k] : mergeAny(base[k], mine[k], srv[k]);
+    if (v === undefined && k !== 'parentPin') v = mine[k];   // 칸이 통째로 없는 것은 지운 것이 아니에요 (통째로 지우는 칸은 PIN 뿐)
+    if (sameVal(v, mine[k])) return;
+    if (v === undefined) delete st[k]; else st[k] = copyOf(v);
+    changed.push(k);
+  });
+  if (!st.kids.some(k => k.id === st.kid)) st.kid = st.kids.length ? st.kids[0].id : null;
+  return changed;
+}
 let saveTimer = null, saveRun = Promise.resolve();
 const syncBases = new WeakMap();   // 내 기록으로 불러온 것(S)만, 누구 것인지와 함께 적어 둬요. 여기 없는 기록은 저장하지 않아요(다른 가정 기록이 내 기록을 덮지 않게)
 // ours = 이 기록이 통째로 담긴 서버 줄의 시각(updated_at)들: 불러온 줄 + 이 화면이 쓴 줄. 서버 줄이 이 중 하나면 그 뒤로 다른 기기가 쓰지 않은 거예요
-function syncMark(st, owner, from = st, ours = []){ const b = { owner, ours }; SYNC_KEYS.forEach(k => { b[k] = copyOf(from[k]); }); syncBases.set(st, b); }
+// rec = 마지막으로 맞춘 기록 전체 · sent = 보냈지만 답을 못 받은 것 { at, rec }
+function syncMark(st, owner, from = st, ours = []){ syncBases.set(st, { owner, ours, rec: normalize(copyOf(from)), sent: null }); }
+const sameTime = (a, b) => a === b || Date.parse(a) === Date.parse(b);
+// 서버 줄 → 합칠 기록. 할 일 목록이 없는 줄이면 할 일은 알던 것 그대로
+const rowRec = (data, st) => normalize({ ...data.state, tasks: (data.state && data.state.tasks) || copyOf(syncBases.get(st).rec.tasks) });
 const SAVE_TRIES = 5;
 let waiting = null, unsaved = null, saveN = 0;   // waiting = 0.6초를 기다리는 저장 · unsaved = 아직 서버에 닿지 않은 내 기록
 // who = 저장을 시작한 로그인(me). 로그아웃하거나 다른 회원이 들어오면 me 가 바뀌니, 보내기 직전마다 보고 그만둬요(못 보낸 기록은 unsaved 에 남아요)
@@ -1779,9 +1831,9 @@ async function saveNow(who, st){
     const { data, error: e0 } = await sb.from('family_state').select('state,updated_at').eq('owner', owner).maybeSingle();
     if (me !== who) return;
     if (e0) throw e0;
-    if (data && data.state && data.state.tasks) mergeServer(owner, st, normalize(data.state));
+    if (data) mergeServer(owner, st, rowRec(data, st), data.updated_at);
     const out = copyOf(st), n0 = saveN, at = new Date().toISOString();
-    syncBases.get(st).ours.push(at);   // 쓰고도 답을 못 받을 수 있어서 보내기 전에 적어요
+    { const b = syncBases.get(st); b.ours.push(at); b.sent = { at, rec: out }; }   // 쓰고도 답을 못 받을 수 있어서 보내기 전에 적어요
     // 방금 읽은 뒤로 아무도 쓰지 않았을 때만 써요. 그 사이 다른 기기가 썼으면(0줄) 다시 읽고 합쳐요
     const { data: rows, error } = data ? await sb.from('family_state').update({ state: out, updated_at: at }).eq('owner', owner).eq('updated_at', data.updated_at).select('owner')
       : await sb.from('family_state').insert({ owner, state: out, updated_at: at });
@@ -1791,17 +1843,32 @@ async function saveNow(who, st){
   throw new Error('다른 기기와 저장이 계속 겹쳤어요');
 }
 // 예전 화면이 읽기에 실패해 빈 기록을 쓴 것: 지운 것으로 보지 않고 이 기기 기록으로 되살려요
-const blanked = (base, srv) => !srv.kids.length && !Object.keys(srv.checks).length && Object.keys(base.checks).length > 0;
-function mergeServer(owner, st, srv){
-  const base = syncBases.get(st), sums = () => S && st === S ? S.kids.map(k => [k.name, pts(k.id)]) : [], was = sums();
+// 체크가 없던 가정은 R19 전 화면이 쓴 빈 기록일 때만요: 지금 화면에서 정말로 다 지운 것은 지운 대로 둬요
+const blanked = (base, srv) => !srv.kids.length && !Object.keys(srv.checks).length && (Object.keys(base.checks).length > 0
+  || (before19.has(srv) && !srv.events.length && !srv.goals.length && base.kids.length + base.events.length + base.goals.length > 0));
+function mergeServer(owner, st, srv, at){
+  const mark = syncBases.get(st), base = mark.sent && sameTime(mark.sent.at, at) ? normalize(copyOf(mark.sent.rec)) : mark.rec, sums = () => S && st === S ? S.kids.map(k => [k.name, pts(k.id), k.id]) : [], was = sums();
   if (blanked(base, srv)) return;
+  const changed = mergeRest(base, st, srv);
   Object.assign(st, mergeFruit(base, st, srv));
   // 날짜 없는 옛 숫자는 이 화면이 바꾸지 않으니 서버 것을 따르고, 쓴 합계에는 합친 교환 기록을 더해요
   st.points = srv.points; const sp = {}; new Set([...Object.keys(srv.spent), ...Object.values(st.fruitSpent).map(x => x.k)]).forEach(k => { sp[k] = (srv.spent[k] || 0) - spentDated(srv, k) + spentDated(st, k); }); st.spent = sp;
-  syncMark(st, owner, srv, base.ours);   // 저장이 실패해도 열매는 서버 것까지 맞춘 것으로 (열매 밖은 맞추지 않았으니 ours 는 그대로)
-  const now = sums(), less = now.filter(([, n], i) => n < was[i][1]);
+  syncMark(st, owner, srv, [at]);   // 저장이 실패해도 서버 것까지는 맞춘 것으로
+  if (S && st === S && changed.some(k => ['kids','tasks','events','goals'].includes(k))) mergePaint();
+  const now = sums(), less = now.filter(([, n, id]) => was.some(w => w[2] === id && n < w[1]));
   if (now.join() !== was.join()) fruitPaint();   // 다른 기기에서 준 열매가 합쳐졌을 때만
   if (less.length) toast(`다른 기기의 열매 기록과 맞췄어요 · ${less.map(([name, n]) => `${name} ${n}개`).join(', ')}`);
+}
+// 다른 기기의 아이·할 일·일정·목표가 합쳐졌을 때 다시 그려요. 무엇을 쓰거나 고르는 중이면 그대로 둬요
+let picking = false;   // 사진 고르는 창이 열려 있어요: 그 사이 다시 그리면 고른 사진을 받을 칸이 사라져요 (사파리는 누른 칸에 포커스를 주지 않아서 따로 적어요)
+document.addEventListener('click', e => { picking = e.target.matches('input[type=file]'); }, true);
+document.addEventListener('change', () => { picking = false; }, true);
+function mergePaint(){
+  if (!me || me.status !== 'approved') return;
+  renderKids();
+  const a = document.activeElement; if (picking || (a && a.id !== 'planWho' && a.matches('input,select,textarea'))) return;
+  if (lastRoute === 'today') renderToday();
+  else if (lastRoute === 'plan') { const was = ['evArea','evKid','glArea','glKid'].map(i => [$(i), $(i).value]); renderPlan(); was.forEach(([e, v]) => { if ([...e.options].some(o => o.value === v)) e.value = v; }); }
 }
 function save(){
   const st = S; if (readOnly() || !me || !st) return;
@@ -2394,24 +2461,21 @@ async function saveWait(){
   saveFlush(); await saveRun; clearTimeout(t); if ($('toast').textContent === msg) $('toast').classList.remove('on');
 }
 /* 서버에서 읽은 내 기록(st, 시각 at) → 화면에 쓸 기록. 저장하지 못한 기록(unsaved)이 남아 있으면:
-   그 뒤로 서버 줄이 그대로일 때만 통째로 되살리고, 다른 기기가 바꿨으면 서버 기록에 열매만 합쳐요(아이·할 일·목표를 옛것으로 덮지 않게) */
+   그 뒤로 서버 줄이 그대로면 그대로 되살리고, 다른 기기가 바꿨으면 서버 기록과 합쳐요(R23: 모든 칸) */
 function ownRecord(owner, st, at){
   const old = unsaved && unsaved.owner === owner ? unsaved.st : null, base = old && syncBases.get(old);
   if (!old) { syncMark(st, owner, st, [at]); return st; }
-  if (base.ours.some(t => t === at || Date.parse(t) === Date.parse(at)) || blanked(base, st)) return old;
-  mergeServer(owner, old, st);
-  [...SYNC_KEYS, 'points', 'spent'].forEach(k => { st[k] = copyOf(old[k]); });
-  syncBases.set(st, { ...syncBases.get(old), ours: [at] });
-  if (waiting && waiting.st === old) { clearTimeout(saveTimer); waiting = null; }
-  unsaved = { st, owner, n: ++saveN };
-  toast('다른 기기에서 바뀐 기록을 불러왔어요. 이 화면에서 저장하지 못한 것은 열매만 합치고, 다른 수정은 남기지 못했어요.', 8000);
-  return st;
+  if (base.ours.some(t => sameTime(t, at)) || blanked(base.rec, st)) return old;
+  mergeServer(owner, old, st, at);
+  toast('다른 기기에서 바뀐 기록과 합쳤어요');
+  return old;
 }
 async function readFamily(owner){
   const { data, error } = await sb.from('family_state').select('state,updated_at').eq('owner', owner).maybeSingle();
   if (error) throw error;
   if (!me) return null;
   const own = owner === me.id;
+  if (own && data && unsaved && unsaved.owner === owner) return ownRecord(owner, rowRec(data, unsaved.st), data.updated_at);
   if (data && data.state && data.state.tasks) return own ? ownRecord(owner, normalize(data.state), data.updated_at) : normalize(data.state);
   if (!own) return blankState();
   if (!data && unsaved && unsaved.owner === owner) return unsaved.st;   // 줄이 없으면 덮을 것도 없어요
@@ -2864,7 +2928,47 @@ function repeatUI(){
   else $('repeatExtra').innerHTML = `<span class="muted" style="font-size:13px">한 번 넣으면 매일 같은 시간에 자동으로 나와요.</span>`;
 }
 function togglePick(i){ pickDays = pickDays.includes(i) ? pickDays.filter(x => x !== i) : [...pickDays, i].sort(); repeatUI(); }
+/* R24: 관리자는 회원을 골라 그 가정의 일정을 봐요. 오너 지시(2026-12-30): '관리자가 회원을 선택할 수 있으니 회원을 선택하는 일정을 볼수 있게해줘'
+   보는 것은 있던 읽기 전용 보기(viewFamily)를 그대로 써요. 다른 가정 기록에는 아무것도 쓰지 않아요. */
+let planMem = { who:null, list:[], err:false }, planTry = null;   // planTry = 방금 고른 것 { id, fail }: 읽는 중이거나 읽지 못했어요
+async function planLoad(){
+  if (!isAdmin()) return;
+  const who = me, mem = planMem = { who, list: planMem.who === who ? planMem.list : [], err:false }; planTry = null;
+  let r; try { r = await sb.from('profiles').select('id,name,family,email,role,status,created_at').eq('status', 'approved'); } catch(e) { r = { error:e }; }
+  if (planMem !== mem || me !== who) return;
+  if (r.error || !Array.isArray(r.data)) mem.err = true; else mem.list = r.data.filter(m => m.id !== who.id);
+  planPaint();
+}
+// 이름이 같은 회원은 부모 이름으로, 그것도 같으면 이메일(없으면 가입일)로 구별해요
+function planNames(list){
+  const same = (m, f) => list.filter(x => f(x) === f(m)).length > 1, full = m => `${memberName(m)} · ${m.name || ''}`;
+  return list.map(m => [m.id, !same(m, memberName) ? memberName(m) : m.name && m.family && !same(m, full) ? full(m) : `${memberName(m)} · ${m.email || dLocal(m.created_at)}`]).sort((a, b) => a[1].localeCompare(b[1], 'ko'));
+}
+function planPaint(){
+  $('planPick').hidden = !isAdmin(); if (!isAdmin()) return;
+  const opts = [['', '내 일정'], ...planNames(planMem.who === me ? planMem.list : [])], sel = $('planWho');
+  const cur = planTry && !planTry.fail ? planTry.id : readOnly() ? viewOwner : '';
+  if (!opts.some(([id]) => id === cur)) opts.push([cur, viewName || '회원']);
+  const html = opts.map(([id, nm]) => `<option value="${esc(id)}">${esc(nm)}</option>`).join('');
+  if (sel.dataset.was !== html) { sel.innerHTML = html; sel.dataset.was = html; }
+  sel.value = cur;
+  const again = f => ` <button type="button" class="btn sm" onclick="${f}">다시 시도</button>`;
+  $('planMsg').innerHTML = planTry ? planTry.fail ? `‘${esc((opts.find(([id]) => id === planTry.id) || [])[1] || '회원')}’ 일정을 불러오지 못했어요.${again('planPick(planTry.id)')}` : '불러오고 있어요…'
+    : planMem.err ? `회원 목록을 불러오지 못했어요.${again('planLoad()')}` : '';
+}
+async function planPick(id){
+  if (!isAdmin()) return;
+  const t = planTry = { id, fail:false }; planPaint();
+  const run = id ? viewFamily(id, '#plan') : backToMine(), n = openSeq, ok = await run;
+  if (planTry !== t) return;   // 그 사이 다른 회원을 골랐어요
+  if (ok || n !== openSeq) planTry = null; else t.fail = true;   // 읽지 못했으면 보던 일정 그대로 두고 알려요
+  planPaint();
+}
 function renderPlan(){
+  const ro = readOnly(), none = !!ro && !S.events.length && !S.goals.length;
+  planPaint();
+  $('planTitle').textContent = ro ? `${viewName}의 일정` : '한 번 정하면 매일 그 자리에';
+  $('planLead').hidden = !!ro; $('evForm').hidden = $('glForm').hidden = !!ro; $('planNone').hidden = !none; $('planBody').hidden = none;
   if (!S.kids.length) { $('week').innerHTML = noKidHTML(); $('goalsWeek').innerHTML = ''; $('goalsMonth').innerHTML = ''; $('fixedList').innerHTML = ''; return; }
   $('evArea').innerHTML = areaOptions('intel'); $('evKid').innerHTML = '<option value="all">모든 아이</option>' + kidOptions(false, S.kid);
   $('glArea').innerHTML = areaOptions('intel'); $('glKid').innerHTML = '<option value="all">모든 아이</option>' + kidOptions(false, S.kid);
@@ -2887,7 +2991,7 @@ function renderPlan(){
   $('week').innerHTML = html;
   renderGoals();
   const fixed = S.events.filter(e => e.repeat !== 'none');
-  $('fixedList').innerHTML = fixed.length ? fixed.map(e => `<div class="list-row"><span class="grow"><b class="hj">${AREAS[e.area].hanja}</b> ${e.time?esc(e.time)+' · ':''}${esc(e.title)} <span class="muted" style="font-size:12px">· ${repeatText(e)} · ${e.kid==='all'?'모든 아이':esc((S.kids.find(k=>k.id===e.kid)||{}).name||'')}</span></span><button class="btn sm"${on('delEvent', e.id)}>삭제</button></div>`).join('') : '<div class="muted" style="font-size:13px">아직 고정 일정이 없어요. 위에서 "매일 (고정)"으로 넣어 보세요.</div>';
+  $('fixedList').innerHTML = fixed.length ? fixed.map(e => `<div class="list-row"><span class="grow"><b class="hj">${AREAS[e.area].hanja}</b> ${e.time?esc(e.time)+' · ':''}${esc(e.title)} <span class="muted" style="font-size:12px">· ${repeatText(e)} · ${e.kid==='all'?'모든 아이':esc((S.kids.find(k=>k.id===e.kid)||{}).name||'')}</span></span>${ro ? '' : `<button class="btn sm"${on('delEvent', e.id)}>삭제</button>`}</div>`).join('') : `<div class="muted" style="font-size:13px">아직 고정 일정이 없어요.${ro ? '' : ' 위에서 "매일 (고정)"으로 넣어 보세요.'}</div>`;
 }
 function addEvent(){
   if (guard()) return;
@@ -2899,7 +3003,7 @@ function addEvent(){
   if (repeat === 'none') { e.date = ($('evDate')||{}).value || curDate; delete e.from; weekStart = mondayOf(parse(e.date)); }
   S.events.push(e); $('evTitle').value = ''; $('evTime').value = ''; save(); renderPlan(); toast(repeat === 'none' ? '일정을 추가했어요' : `${repeatText(e)} 고정 일정으로 넣었어요`);
 }
-function toggleEvent(id, ds){ if (guard()) return; const e = S.events.find(x => x.id === id); e.doneOn = e.doneOn || {}; e.doneOn[ds] ? delete e.doneOn[ds] : e.doneOn[ds] = true; save();
+function toggleEvent(id, ds){ if (guard()) return; const e = S.events.find(x => x.id === id); if (!e) { route(); return; } e.doneOn = e.doneOn || {}; e.doneOn[ds] ? delete e.doneOn[ds] : e.doneOn[ds] = true; save();
   if (lastRoute === 'plan') renderPlan(); else route(); }   // R16: 일정 계획에서 체크할 때는 그 자리에서 다시 그려요 (route() 는 화면 맨 위로 올려요 — 페이지를 옮길 때만)
 async function delEvent(id){ if (guard()) return; const e = S.events.find(x => x.id === id); if (!e) return;
   if (!await parentGate({ title: e.repeat !== 'none' ? '고정 일정 지우기' : '일정 지우기', msg:`‘${esc(e.title)}’ ${e.repeat !== 'none' ? '고정 일정' : '일정'}${josa(e.repeat !== 'none' ? '고정 일정' : '일정', '을', '를')} 지울까요?`, ask:true, ok:'지우기' })) return; S.events = S.events.filter(x => x.id !== id); save(); renderPlan(); }
@@ -2914,7 +3018,7 @@ function renderGoals(){
   const mine = S.goals.filter(g => g.kid === 'all' || g.kid === S.kid);
   const block = period => {
     const list = mine.filter(g => g.period === period);
-    if (!list.length) return `<div class="muted" style="font-size:13px;padding:8px 0">아래에서 ${period==='week'?'매주':'매달'} 할 일을 추가해 보세요.</div>`;
+    if (!list.length) return `<div class="muted" style="font-size:13px;padding:8px 0">${readOnly() ? '없어요' : `아래에서 ${period==='week'?'매주':'매달'} 할 일을 추가해 보세요.`}</div>`;
     return list.map(g => {
       const key = periodKey(period, today), logs = (g.logs||[]).filter(l => l.kid === S.kid && periodKey(period, l.date) === key);
       const n = logs.length, full = n >= g.target;
@@ -2924,7 +3028,7 @@ function renderGoals(){
         <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
           <span><b class="hj">${AREAS[g.area].hanja}</b> <b>${esc(g.title)}</b> <span class="muted" style="font-size:12px">${period==='week'?'매주':'매달'} ${g.target}번</span>
             <span class="pips">${Array.from({length:g.target},(_,i)=>`<i class="${i<n?'on':''}"></i>`).join('')}</span> ${full?'<span class="parent-ok">완료 ✓</span>':''}</span>
-          <span style="display:flex;gap:6px"><button class="btn sm ${full?'':'gold'}"${on('logGoal', g.id)}>했어요 ✓</button><button class="btn sm"${on('delGoal', g.id)}>×</button></span>
+          ${readOnly() ? '' : `<span style="display:flex;gap:6px"><button class="btn sm ${full?'':'gold'}"${on('logGoal', g.id)}>했어요 ✓</button><button class="btn sm"${on('delGoal', g.id)}>×</button></span>`}
         </div>
         <div class="muted" style="font-size:12px;margin-top:4px">${logs.length ? '이번 기록: ' + logs.map(l => `${l.date.slice(5).replace('-','/')}${l.memo ? ' ' + esc(l.memo) : ''}`).join(', ') : '아직 기록이 없어요'} · 지난 ${period==='week'?'주':'달'}: ${hist.map(h => h ? '●' : '○').join(' ')}</div>
       </div>`;
@@ -2940,9 +3044,11 @@ function addGoal(){
 }
 async function logGoal(id){
   if (guard()) return;
-  const g = S.goals.find(x => x.id === id), r = await uiAsk({ title:`‘${g.title}’ 했어요`, fields:[{ label:'메모 (비워 둬도 돼요)', placeholder:'예) 수목원' }], ok:'기록하기' });
+  const g0 = S.goals.find(x => x.id === id); if (!g0) { renderGoals(); return; }
+  const r = await uiAsk({ title:`‘${g0.title}’ 했어요`, fields:[{ label:'메모 (비워 둬도 돼요)', placeholder:'예) 수목원' }], ok:'기록하기' });
   if (r === null) return; const memo = r[0];
-  g.logs = g.logs || []; g.logs.push({ date: fmt(new Date()), kid: S.kid, memo: memo.trim() }); save(); renderGoals(); toast('기록했어요 ✓');
+  const g = S.goals.find(x => x.id === id); if (!g) { renderGoals(); toast('다른 기기에서 지운 할 일이에요'); return; }   // 창을 열어 둔 사이 합쳐졌을 수 있어요
+  g.logs = g.logs || []; g.logs.push({ id:uid(), date: fmt(new Date()), kid: S.kid, memo: memo.trim() }); save(); renderGoals(); toast('기록했어요 ✓');
 }
 async function delGoal(id){ if (guard()) return; const g = S.goals.find(x => x.id === id);
   if (!await parentGate({ title:'할 일 지우기', msg:`${g ? `‘${esc(g.name || g.title || '')}’ ` : '이 '}할 일과 쌓인 기록을 지울까요?`, ask:true, ok:'지우기' })) return; S.goals = S.goals.filter(x => x.id !== id); save(); renderGoals(); }
@@ -3832,11 +3938,11 @@ function rewardListPaint(){
   $('rewardList').innerHTML = rewards().map(r => `<div class="reward"><span>${esc(r.name)} <span class="muted">· 열매 ${r.cost}</span></span><span style="display:flex;gap:6px"><button class="btn sm ${kid() && pts(kid().id)>=r.cost?'gold':''}"${on('redeem', r.id)}>교환</button>${rwEdit ? `<button class="btn sm"${on('removeReward', r.id)}>×</button>` : ''}</span></div>`).join('') || '<div class="muted">보상을 추가해 주세요.</div>';
 }
 function addKid(){ if (settingsLocked()) return; const n = $('newKid').value.trim(); if (!n) return; const id = uid(); S.kids.push({ id, name:n, color:COLORS[S.kids.length % COLORS.length] }); if (!S.kid) S.kid = id; $('newKid').value=''; save(); renderKids(); renderMore(); toast(`${n} 등록 완료`); }
-function renameKid(id, v){ if (settingsLocked()) return; const k = S.kids.find(x => x.id === id); k.name = v.trim() || k.name; save(); renderKids(); }
+function renameKid(id, v){ if (settingsLocked()) return; const k = S.kids.find(x => x.id === id); if (!k) { renderMore(); return; } k.name = v.trim() || k.name; save(); renderKids(); }
 async function removeKid(id){ if (settingsLocked()) return; if (!await uiAsk({ title:'아이 빼기', body:'이 아이를 목록에서 뺄까요? 기록과 사진은 남아요.', ok:'빼기' })) return; S.kids = S.kids.filter(k => k.id !== id); if (S.kid === id) S.kid = S.kids[0] ? S.kids[0].id : null; save(); renderKids(); renderMore(); }
-function setTask(id, key, v){ if (settingsLocked()) return; const t = S.tasks.find(x => x.id === id); t[key] = typeof v === 'string' ? v.trim() : v; save(); }
-function setTaskKids(id, v){ if (settingsLocked()) return; const t = S.tasks.find(x => x.id === id); t.kids = v === 'all' ? 'all' : [v]; save(); }
-function toggleDay(id, d){ if (settingsLocked()) return; const t = S.tasks.find(x => x.id === id); const ds = new Set(t.days || ALL_DAYS); ds.has(d) ? ds.delete(d) : ds.add(d); t.days = [...ds].sort(); save(); renderMore(); }
+function setTask(id, key, v){ if (settingsLocked()) return; const t = S.tasks.find(x => x.id === id); if (!t) { renderMore(); return; } t[key] = typeof v === 'string' ? v.trim() : v; save(); }
+function setTaskKids(id, v){ if (settingsLocked()) return; const t = S.tasks.find(x => x.id === id); if (!t) { renderMore(); return; } t.kids = v === 'all' ? 'all' : [v]; save(); }
+function toggleDay(id, d){ if (settingsLocked()) return; const t = S.tasks.find(x => x.id === id); if (!t) { renderMore(); return; } const ds = new Set(t.days || ALL_DAYS); ds.has(d) ? ds.delete(d) : ds.add(d); t.days = [...ds].sort(); save(); renderMore(); }
 function addTask(){ if (settingsLocked()) return; const name = $('ntName').value.trim(); if (!name) return;
   S.tasks.push({ id:uid(), name, group:$('ntGroup').value.trim() || '추가 할 일', area:$('ntArea').value, hint:$('ntHint').value.trim(), on:true, kids:'all', days:ALL_DAYS });
   ['ntName','ntGroup','ntHint'].forEach(i => $(i).value=''); save(); renderMore(); toast('할 일을 추가했어요'); }
@@ -4011,7 +4117,7 @@ function fillDrawer(m){
     <h3 id="drwT">${esc(memberName(m))}</h3>
     <p class="drw-sub">${m.family && m.name ? `${esc(m.name)} · ` : ''}${esc(m.email || '')}<br><span class="pill ${esc(stCls(m))}">${esc(stName(m))}</span>${roleChip(m.role)}${isHold(m) && !admHoldCol ? `<br><span class="drw-guess">기록이 없고 가입한 지 ${HOLD_GUESS_DAYS}일이 안 돼서 ‘보류’로 짐작해 보여 드려요. 서버에 보류 칸(r10_hold.sql)을 더하면 정확해져요.</span>` : ''}</p>
     <dl class="drw-dl" id="drwStats" aria-busy="true">${[['가입일', dLocal(m.created_at), ago(m.created_at)], ['마지막 활동', '…', ''], ['아이', '…', ''], ['사진', '…', ''], ['이번 주 기록', '…', ''], ['등급', ROLE_NAME[m.role] || ROLE_NAME.member, '']].map(drwCell).join('')}</dl>
-    <div class="drw-sec"><h4>기록 살피기</h4>${ok ? `<div class="drw-acts"><button class="btn sm"${on('viewFamily', m.id)}>기록 보기</button><button class="btn sm"${on('viewFamily', m.id, '#report?range=week')}>이번 주 리포트 보기</button></div><p class="drw-note">${self ? '내 기록으로 열려요.' : '읽기 전용으로 열려요. 고칠 수는 없고, 리포트 인쇄는 할 수 있어요.'}</p>` : `<p class="drw-note">승인한 뒤에 기록을 볼 수 있어요.</p>`}</div>
+    <div class="drw-sec"><h4>기록 살피기</h4>${ok ? `<div class="drw-acts"><button class="btn sm"${on('viewFamily', m.id)}>기록 보기</button><button class="btn sm"${on('viewFamily', m.id, '#plan')}>일정 보기</button><button class="btn sm"${on('viewFamily', m.id, '#report?range=week')}>이번 주 리포트 보기</button></div><p class="drw-note">${self ? '내 기록으로 열려요.' : '읽기 전용으로 열려요. 고칠 수는 없고, 리포트 인쇄는 할 수 있어요.'}</p>` : `<p class="drw-note">승인한 뒤에 기록을 볼 수 있어요.</p>`}</div>
     <div class="drw-sec"><h4>상태</h4>${self ? '<p class="drw-note">내 계정이에요. 내 등급과 상태는 여기서 바꿀 수 없어요.</p>' : `<div class="drw-acts">${ctl}</div>`}</div>
     ${self ? '' : `<div class="drw-sec"><h4>등급</h4>${ok ? roles : '<p class="drw-note">승인한 뒤에 등급을 정할 수 있어요.</p>'}</div>`}
     <div class="drw-sec"><h4>비밀번호</h4>${self ? '<p class="drw-note">내 비밀번호는 ‘설정 → 내 계정 → 비밀번호 바꾸기’에서 바꿔요.</p>' : !m.email ? '<p class="drw-note">이메일이 없어 메일을 보낼 수 없어요.</p>'
@@ -4105,11 +4211,11 @@ function notifyHelp(){
 }
 async function viewFamily(id, hash){
   if (!$('drw').hidden) { $('drw').hidden = true; adm.open = null; adm.prev = null; $('drwBox').innerHTML = ''; }
-  const m = members.find(x => x.id === id);
-  if (!await openFamily(id, { role: m ? m.role : null, name: (m && (m.family || m.name)) || '회원' })) return;
-  renderKids(); location.hash = hash || '#today'; route();
+  const m = members.find(x => x.id === id) || planMem.list.find(x => x.id === id);
+  if (!await openFamily(id, { role: m ? m.role : null, name: m ? memberName(m) : '회원' })) return false;
+  renderKids(); location.hash = hash || '#today'; route(); return true;
 }
-async function backToMine(){ if (!await openFamily(me.id, { role: null, name: '' })) return; renderKids(); route(); }
+async function backToMine(){ if (!await openFamily(me.id, { role: null, name: '' })) return false; renderKids(); route(); return true; }
 async function postNotice(){
   const title = $('ntcTitle').value.trim(); if (!title) return;
   const { error } = await sb.from('notices').insert({ title, body: $('ntcBody').value.trim(), author: me.id });
@@ -4167,6 +4273,7 @@ function route(){
   if (p === 'home') { observeFade(); return; }
   if (p !== 'today' && p !== prevRoute) window.scrollTo(0, 0);   // R17: 다른 페이지로 옮길 때만 맨 위로 — 같은 페이지에서 다시 그릴 때(앨범 옮기기·지우기, 보상 교환, 칭찬 열매, 아이 바꾸기, 설정)는 보던 자리에 있어요
   bulkMount(p);
+  if (p === 'plan' && (p !== prevRoute || planMem.who !== me)) planLoad();
   ({ today:renderToday, learn:renderLearn, plan:renderPlan, growth:renderGrowth, report:renderReport, album:renderAlbum, more:renderMore, teach:renderTeach, admin:renderAdmin })[p]();
   refreshLockUI();
   if (p === 'more' && !parentOpen() && $('dlg').hidden && prevRoute !== 'more') unlockMore();
