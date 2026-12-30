@@ -424,14 +424,6 @@ footer{border-top:1px solid var(--line2);padding:28px 0 40px;color:var(--mute);f
 .mf-close{margin:56px auto 0;max-width:860px;text-align:center}
 .mf-close p{font-family:var(--serif);font-size:clamp(22px,2.6vw,30px);line-height:1.65;letter-spacing:-.04em}
 .mf-close footer{border:0;background:none;padding:18px 0 0;font-size:15px;color:var(--sub)}
-.letter-wrap{margin-bottom:112px}
-.letter{max-width:760px;margin:20px auto 0;background:var(--paper);border:1px solid var(--line2);border-radius:6px;padding:56px 64px 52px;box-shadow:0 1px 0 rgba(30,42,34,.04),0 24px 48px -36px rgba(30,42,34,.4);
-  background-image:repeating-linear-gradient(180deg,transparent 0 33px,rgba(30,42,34,.05) 33px 34px);font-family:var(--serif);font-size:17px;line-height:2;color:var(--ink)}
-.letter p+p{margin-top:16px}
-.lt-title{font-family:var(--serif);font-weight:600;font-size:clamp(26px,3vw,34px);letter-spacing:-.05em;margin-bottom:22px}
-.lt-sign{text-align:right;margin-top:28px!important}
-.blank{font-family:var(--sans);font-size:.84em;color:var(--accent);background:var(--accent-soft);border-bottom:2px dotted var(--accent);padding:1px 4px;border-radius:3px;cursor:help}
-.blank-note{font-family:var(--sans);font-size:12px;color:var(--mute);margin-bottom:22px;line-height:1.6}
 .worries{margin-bottom:96px}
 .wq-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:0;border-top:1px solid var(--line);margin-top:24px}
 .wq{padding:28px 28px 8px 0}
@@ -460,8 +452,7 @@ footer{border-top:1px solid var(--line2);padding:28px 0 40px;color:var(--mute);f
 @media (max-width:560px){
   .creed li{grid-template-columns:64px 1fr;gap:12px}
   .creed b{font-size:52px}
-  .letter{padding:32px 20px 28px;font-size:16px;line-height:1.95}
-  .manifesto,.letter-wrap{margin-bottom:80px}
+  .manifesto{margin-bottom:80px}
 }
 /* ===== R3 잡지 표지형 히어로 ===== */
 .masthead{display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:4px 20px;border-top:2px solid var(--ink);border-bottom:1px solid var(--line);padding:9px 0 8px;margin-bottom:36px;font-size:12px;font-weight:700;letter-spacing:.12em;color:var(--sub)}
@@ -960,21 +951,6 @@ body.guest #nav a.guest-only,body.guest #bnav a.guest-only{display:inline-block}
       <div class="letter-after mf-demo" id="mfDemo" style="display:none"><a class="btn gold" href="?demo=1#today">예시 가정의 하루 둘러보기</a><span class="muted">둘러보는 동안 아무것도 저장되지 않아요</span></div>
     </article>
 
-    <!-- 2. 설립자 편지 (1인칭, 【 】는 오너가 채울 자리 — 지어내지 않음) -->
-    <section class="letter-wrap fade" id="founderLetter" aria-labelledby="ltTitle">
-      <span class="eyebrow">설립자 편지</span>
-      <div class="letter">
-        <p class="blank-note"><span class="blank">【 】</span> 점선 표시는 설립자가 실제 이야기로 채울 자리예요</p>
-        <h2 class="lt-title" id="ltTitle">고민 중인 부모님께</h2>
-        <p>안녕하세요. 이 편지를 읽고 계신 부모님도 지금 마음이 많이 복잡하실 거예요. "내가 정말 아이를 가르칠 수 있을까?", "아이가 뒤처지거나 외로워지지는 않을까?" 저도 같은 질문을 붙들고 오래 고민했어요.</p>
-        <p>저는 <span class="blank" title="오너가 채울 자리">【 예: 사는 곳 — 도시·지역 이름 】</span>에서 <span class="blank" title="오너가 채울 자리">【 예: 하는 일 — 직업이나 하루 일과 】</span>을 하며 아이들을 키우고 있어요. 저희 가정은 <span class="blank" title="오너가 채울 자리">【 예: 홈스쿨을 시작한 해 — 20XX년 】</span>에 <span class="blank" title="오너가 채울 자리">【 예: 아이 수와 나이 — 첫째 O살, 둘째 O살 】</span> 아이들과 함께 홈스쿨을 시작했어요. 계기는 <span class="blank" title="오너가 채울 자리">【 예: 홈스쿨을 결심한 이유 한두 문장 】</span>이었어요. 처음에는 <span class="blank" title="오너가 채울 자리">【 예: 실제로 겪은 어려움 — 계획이 자꾸 무너졌던 일, 주변의 걱정 등 】</span> 때문에 많이 흔들리기도 했어요.</p>
-        <p>그러다 작은 것 하나를 발견했어요. 하루를 거창하게 계획하는 것보다, 오늘 한 일을 기록하고 함께 확인하는 일이 더 큰 힘이 된다는 거예요. 큐티와 성찰, 영어와 수학, 바이올린과 텃밭까지 아이가 해낸 것을 사진으로 남기고, 저녁에 함께 들여다보며 칭찬을 건넸어요. <span class="blank" title="오너가 채울 자리">【 예: 그 변화를 느낀 구체적인 순간 한 장면 】</span> 그때 알았어요. 아이도, 저도 조금씩 자라고 있었다는 걸요.</p>
-        <p>은혜의 홈스쿨은 그 하루들을 다른 가정과 나누고 싶은 마음으로 만들었어요. 정답을 알려 드릴 수는 없지만, 오늘 하루를 함께 심어 볼 수는 있어요. 먼저 체험 모드로 편하게 둘러보시고, 마음이 닿으면 이 숲에 함께해 주세요. 부모님의 고민도, 아이의 작은 나무도 반갑게 맞을게요.</p>
-        <p class="lt-sign"><span class="blank" title="오너가 채울 자리">【 이름 】</span> 드림</p>
-      </div>
-      <div class="letter-after" id="letterDemo"><a class="btn gold" href="?demo=1#today">예시 가정의 하루 둘러보기</a><span class="muted">둘러보는 동안 아무것도 저장되지 않아요</span></div>
-    </section>
-
     <!-- 3. 고민 중인 부모님께 -->
     <section class="worries fade" id="homeWorries" aria-labelledby="wqTitle">
       <span class="eyebrow">고민 중인 부모님께</span>
@@ -1301,14 +1277,6 @@ const RECOVERY_HINT = (() => { const h = location.hash;
 const DEMO_Q = new URLSearchParams(location.search), DEMO_RECOVERY = DEMO_Q.get('demo') === 'recovery';
 const sb = DEMO ? demoBackend(DEMO)
   : (window.supabase && !SUPABASE_URL.startsWith('__')) ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY) : null;
-/* 설립자 편지 공개 스위치 (R3 · review-r2 M2)
-   규칙: 편지(#founderLetter) 글 안에 오너가 채울 【 … 】 빈칸이 하나라도 남아 있으면 → 실제 공개 화면에서는 편지를 통째로 숨겨요.
-   예외: 체험 모드(?demo=…)와 미리보기(?preview=1, 예: /beta/?preview=1)에서는 빈칸이 보이는 그대로 보여요(오너 확인·검사용).
-   공개하려면: 편지의 【 】를 모두 실제 이야기로 채우고, 맨 위 안내 줄(.blank-note — 이 줄에도 【 】가 있어요)을 지우면 자동으로 보여요.
-   따로 바꿀 상수는 없어요. 정규식 LETTER_BLANK 하나로만 판단해요. */
-const LETTER_BLANK = /【[^】]*】/;
-const PREVIEW = new URLSearchParams(location.search).get('preview') === '1';
-function applyLetterSwitch(){ const el = document.getElementById('founderLetter'); if (el) el.hidden = LETTER_BLANK.test(el.textContent) && !DEMO && !PREVIEW; }
 function goCreed(i){ const el = document.getElementById('creed-' + i); if (el) el.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block:'center' }); return false; }
 function exitDemo(toSignup){ location.href = location.pathname + (toSignup ? '#signup' : '#home'); }
 
@@ -1640,6 +1608,7 @@ function normalize(s){
   s.fruitBonus = weeks(s.fruitBonus); s.fruitBack = weeks(s.fruitBack);
   { const o = {}; if (obj(s.fruitSpent)) for (const [id, v] of Object.entries(s.fruitSpent)) if (okId(id) && obj(v) && okDate(v.w) && okId(v.k)) o[id] = { w:v.w, k:v.k, n:toNum(v.n, 0, 1e6, 0) }; s.fruitSpent = o; }
   s.journal = Array.isArray(s.journal) ? s.journal : [];
+  if ('writes' in s) s.writes = Array.isArray(s.writes) ? s.writes.filter(okId).slice(-WRITES_MAX) : [];
   if (obj(s.reportNotes)) for (const [key, r] of Object.entries(s.reportNotes)) { if (typeof r === 'string') continue; if (!obj(r)) { delete s.reportNotes[key]; continue; }
     r.note = str(r.note); if (r.photos !== undefined) r.photos = Array.isArray(r.photos) ? r.photos.filter(okId) : []; }
   else delete s.reportNotes;
@@ -1802,7 +1771,7 @@ const WHOLE_KEYS = ['verse','parentPin'];   // 반씩 섞이면 안 되는 것
 function mergeRest(base, st, srv){
   const mine = normalize(copyOf(st)), changed = [];
   new Set([...Object.keys(srv), ...Object.keys(mine)]).forEach(k => {
-    if (SYNC_KEYS.includes(k) || ['points','spent','kid'].includes(k)) return;
+    if (SYNC_KEYS.includes(k) || ['points','spent','kid','writes'].includes(k)) return;
     let v = WHOLE_KEYS.includes(k) && !sameVal(mine[k], base[k]) && mine[k] !== undefined ? mine[k] : mergeAny(base[k], mine[k], srv[k]);
     if (v === undefined && k !== 'parentPin') v = mine[k];   // 칸이 통째로 없는 것은 지운 것이 아니에요 (통째로 지우는 칸은 PIN 뿐)
     if (sameVal(v, mine[k])) return;
@@ -1815,11 +1784,13 @@ function mergeRest(base, st, srv){
 let saveTimer = null, saveRun = Promise.resolve();
 const syncBases = new WeakMap();   // 내 기록으로 불러온 것(S)만, 누구 것인지와 함께 적어 둬요. 여기 없는 기록은 저장하지 않아요(다른 가정 기록이 내 기록을 덮지 않게)
 // ours = 이 기록이 통째로 담긴 서버 줄의 시각(updated_at)들: 불러온 줄 + 이 화면이 쓴 줄. 서버 줄이 이 중 하나면 그 뒤로 다른 기기가 쓰지 않은 거예요
-// rec = 마지막으로 맞춘 기록 전체 · sent = 보냈지만 답을 못 받은 것 { at, rec }
+// rec = 마지막으로 맞춘 기록 전체 · sent = 보냈지만 답을 못 받은 것 { id, at, rec }
+// 기록 안의 writes = 최근에 쓴 저장들의 이름표(WRITES_MAX개까지). 답을 못 받은 저장이 들어갔는지, 그 뒤에 다른 기기가 또 저장했어도 알 수 있어요
+const WRITES_MAX = 20;
 function syncMark(st, owner, from = st, ours = []){ syncBases.set(st, { owner, ours, rec: normalize(copyOf(from)), sent: null }); }
 const sameTime = (a, b) => a === b || Date.parse(a) === Date.parse(b);
 // 서버 줄 → 합칠 기록. 할 일 목록이 없는 줄이면 할 일은 알던 것 그대로
-const rowRec = (data, st) => normalize({ ...data.state, tasks: (data.state && data.state.tasks) || copyOf(syncBases.get(st).rec.tasks) });
+const rowRec = (data, st) => normalize({ ...data.state, tasks: data.state && Array.isArray(data.state.tasks) ? data.state.tasks : copyOf(syncBases.get(st).rec.tasks) });
 const SAVE_TRIES = 5;
 let waiting = null, unsaved = null, saveN = 0;   // waiting = 0.6초를 기다리는 저장 · unsaved = 아직 서버에 닿지 않은 내 기록
 // who = 저장을 시작한 로그인(me). 로그아웃하거나 다른 회원이 들어오면 me 가 바뀌니, 보내기 직전마다 보고 그만둬요(못 보낸 기록은 unsaved 에 남아요)
@@ -1832,24 +1803,25 @@ async function saveNow(who, st){
     if (me !== who) return;
     if (e0) throw e0;
     if (data) mergeServer(owner, st, rowRec(data, st), data.updated_at);
-    const out = copyOf(st), n0 = saveN, at = new Date().toISOString();
-    { const b = syncBases.get(st); b.ours.push(at); b.sent = { at, rec: out }; }   // 쓰고도 답을 못 받을 수 있어서 보내기 전에 적어요
+    const out = copyOf(st), n0 = saveN, at = new Date().toISOString(), id = uid();
+    out.writes = [...(st.writes || []), id].slice(-WRITES_MAX);
+    { const b = syncBases.get(st); b.ours.push(at); b.sent = { id, at, rec: out }; }   // 쓰고도 답을 못 받을 수 있어서 보내기 전에 적어요
     // 방금 읽은 뒤로 아무도 쓰지 않았을 때만 써요. 그 사이 다른 기기가 썼으면(0줄) 다시 읽고 합쳐요
     const { data: rows, error } = data ? await sb.from('family_state').update({ state: out, updated_at: at }).eq('owner', owner).eq('updated_at', data.updated_at).select('owner')
       : await sb.from('family_state').insert({ owner, state: out, updated_at: at });
     if (error && !(!data && error.code === '23505')) throw error;   // 23505 = 그 사이 다른 기기가 첫 줄을 만들었어요
-    if (!error && (!data || (rows && rows.length))) { syncMark(st, owner, out, [at]); if (unsaved && unsaved.st === st && unsaved.n <= n0) unsaved = null; return; }
+    if (!error && (!data || (rows && rows.length))) { st.writes = out.writes; syncMark(st, owner, out, [at]); if (unsaved && unsaved.st === st && unsaved.n <= n0) unsaved = null; return; }
   }
   throw new Error('다른 기기와 저장이 계속 겹쳤어요');
 }
 // 예전 화면이 읽기에 실패해 빈 기록을 쓴 것: 지운 것으로 보지 않고 이 기기 기록으로 되살려요
-// 체크가 없던 가정은 R19 전 화면이 쓴 빈 기록일 때만요: 지금 화면에서 정말로 다 지운 것은 지운 대로 둬요
-const blanked = (base, srv) => !srv.kids.length && !Object.keys(srv.checks).length && (Object.keys(base.checks).length > 0
-  || (before19.has(srv) && !srv.events.length && !srv.goals.length && base.kids.length + base.events.length + base.goals.length > 0));
+// R19 전 화면이 쓴 빈 기록일 때만요: 지금 화면에서 정말로 다 지운 것은 지운 대로 둬요
+const amount = r => r.kids.length + r.events.length + r.goals.length + Object.keys(r.checks).length;
+const blanked = (base, srv) => before19.has(srv) && !amount(srv) && amount(base) > 0;
 function mergeServer(owner, st, srv, at){
-  const mark = syncBases.get(st), base = mark.sent && sameTime(mark.sent.at, at) ? normalize(copyOf(mark.sent.rec)) : mark.rec, sums = () => S && st === S ? S.kids.map(k => [k.name, pts(k.id), k.id]) : [], was = sums();
+  const mark = syncBases.get(st), base = mark.sent && (sameTime(mark.sent.at, at) || (srv.writes || []).includes(mark.sent.id)) ? normalize(copyOf(mark.sent.rec)) : mark.rec, sums = () => S && st === S ? S.kids.map(k => [k.name, pts(k.id), k.id]) : [], was = sums();
   if (blanked(base, srv)) return;
-  const changed = mergeRest(base, st, srv);
+  const changed = mergeRest(base, st, srv); st.writes = srv.writes || [];
   Object.assign(st, mergeFruit(base, st, srv));
   // 날짜 없는 옛 숫자는 이 화면이 바꾸지 않으니 서버 것을 따르고, 쓴 합계에는 합친 교환 기록을 더해요
   st.points = srv.points; const sp = {}; new Set([...Object.keys(srv.spent), ...Object.values(st.fruitSpent).map(x => x.k)]).forEach(k => { sp[k] = (srv.spent[k] || 0) - spentDated(srv, k) + spentDated(st, k); }); st.spent = sp;
@@ -1861,12 +1833,14 @@ function mergeServer(owner, st, srv, at){
 }
 // 다른 기기의 아이·할 일·일정·목표가 합쳐졌을 때 다시 그려요. 무엇을 쓰거나 고르는 중이면 그대로 둬요
 let picking = false;   // 사진 고르는 창이 열려 있어요: 그 사이 다시 그리면 고른 사진을 받을 칸이 사라져요 (사파리는 누른 칸에 포커스를 주지 않아서 따로 적어요)
-document.addEventListener('click', e => { picking = e.target.matches('input[type=file]'); }, true);
+let pickFor = null;   // 그 창을 열 때 보던 아이
+document.addEventListener('click', e => { picking = e.target instanceof Element && e.target.matches('input[type=file]'); pickFor = picking && S ? S.kid : null; }, true);
 document.addEventListener('change', () => { picking = false; }, true);
+document.addEventListener('cancel', () => { if (picking) { picking = false; mergePaint(); } }, true);   // 고르지 않고 닫았어요: 미뤄 둔 그리기를 해요
 function mergePaint(){
   if (!me || me.status !== 'approved') return;
   renderKids();
-  const a = document.activeElement; if (picking || (a && a.id !== 'planWho' && a.matches('input,select,textarea'))) return;
+  const a = document.activeElement; if (picking || (a && a.id !== 'planWho' && a.matches('input:not([type=file]),select,textarea'))) return;
   if (lastRoute === 'today') renderToday();
   else if (lastRoute === 'plan') { const was = ['evArea','evKid','glArea','glKid'].map(i => [$(i), $(i).value]); renderPlan(); was.forEach(([e, v]) => { if ([...e.options].some(o => o.value === v)) e.value = v; }); }
 }
@@ -2476,12 +2450,13 @@ async function readFamily(owner){
   if (!me) return null;
   const own = owner === me.id;
   if (own && data && unsaved && unsaved.owner === owner) return ownRecord(owner, rowRec(data, unsaved.st), data.updated_at);
-  if (data && data.state && data.state.tasks) return own ? ownRecord(owner, normalize(data.state), data.updated_at) : normalize(data.state);
-  if (!own) return blankState();
+  const has = data && isObj(data.state) ? { ...data.state } : {}, listed = Array.isArray(has.tasks); if (!listed) delete has.tasks;
+  if (listed) return own ? ownRecord(owner, normalize(has), data.updated_at) : normalize(has);
+  if (!own) return normalize({ ...blankState(), ...has });
   if (!data && unsaved && unsaved.owner === owner) return unsaved.st;   // 줄이 없으면 덮을 것도 없어요
   const def = await sb.from('settings').select('value').eq('key', 'default_tasks').maybeSingle();
   if (def.error) throw def.error;
-  const st = normalize({ ...blankState(def.data && def.data.value), ...(data && data.state) });
+  const st = normalize({ ...blankState(def.data && def.data.value), ...has });
   if (data) return ownRecord(owner, st, data.updated_at);   // 줄은 있는데 할 일 목록이 없는 기록: 있는 것은 그대로 두고, 여기서 쓰지 않아요
   const at = new Date().toISOString(), ins = await sb.from('family_state').insert({ owner, state: st, updated_at: at });   // 읽기에 성공했고 줄이 없을 때만 첫 기록을 만들어요
   if (!ins.error) return ownRecord(owner, st, at);
@@ -2870,15 +2845,21 @@ async function tNoteDel(id){
   TN = TN.filter(n => n.id !== id); renderTeachNotes(); const t = $('tNoteIn'); if (t) t.focus();
 }
 async function upload(ev, taskId){
-  const files = [...(ev.target.files || [])]; if (!files.length || guard()) return;
+  const files = [...(ev.target.files || [])], who = pickFor; pickFor = null; if (!files.length || !S) return;
+  if (who && !S.kids.some(x => x.id === who)) { toast('다른 기기에서 지운 아이라서 사진을 올리지 않았어요.'); renderKids(); renderToday(); return; }   // 남은 아이의 사진이 되지 않게
+  if (guard()) return;
   const k = kid(), day = curDate;   // R14: 여러 장을 한 번에 — 하나씩 차례로 올려요
   const before = dayStats(day, k.id);
   let ok = 0, first = null;
-  for (let i = 0; i < files.length; i++) {
+  // 사진을 고르거나 올리는 사이 다른 기기에서 지운 할 일·아이: 더 보내지 않고 알려요
+  const gone = () => !S || !S.kids.some(x => x.id === k.id) ? '아이' : !S.tasks.some(t => t.id === taskId) ? '할 일' : '';
+  for (let i = 0; i < files.length && !gone(); i++) {
     toast(files.length > 1 ? `사진을 올리는 중… (${i+1}/${files.length})` : '사진을 올리는 중…');
     const id = uid();
     try { await putPhoto({ id, blob: await shrink(files[i]), date:day, kid:k.id, task:taskId, quiet: files.length > 1 }); ok++; if (!first) first = id; } catch(e) {}
   }
+  const lost = gone(); if (lost) { if (!S) return;
+    toast(!ok ? `다른 기기에서 지운 ${lost === '아이' ? '아이라' : '할 일이라'}서 사진을 올리지 않았어요.` : lost === '할 일' ? `다른 기기에서 지운 할 일이라서 체크하지 않았어요. 올라간 사진 ${ok}장은 리포트에서 볼 수 있어요.` : `다른 기기에서 지운 아이라서 올라간 사진 ${ok}장은 화면에 보이지 않아요.`); renderKids(); renderToday(); return; }
   if (!ok) { if (files.length > 1) toast('사진을 올리지 못했어요. 잠시 뒤 다시 해 주세요'); return; }
   const prev = S.checks[ck(day, k.id, taskId)];
   S.checks[ck(day, k.id, taskId)] = prev ? { ...prev, photo: prev.photo || first } : { photo:first, at:Date.now(), ok:false };
@@ -2898,8 +2879,10 @@ async function approve(taskId){
 }
 async function uncheck(taskId){
   if (guard()) return;
+  const key = ck(curDate, kid().id, taskId);
   if (!await parentGate({ title:'체크 취소', msg:'이 할 일의 체크를 취소할까요? 사진은 사진첩에 남아요.', ask:true, ok:'체크 취소' })) return;
-  checkDrop(ck(curDate, kid().id, taskId)); save(); renderToday();
+  if (!S || !S.checks[key]) return;   // 그 사이 다른 기기에서 지웠어요
+  checkDrop(key); save(); renderToday();
 }
 function shiftDay(n){ const d = parse(curDate); d.setDate(d.getDate()+n); curDate = fmt(d); renderToday(); }
 function goToday(){ curDate = fmt(new Date()); renderToday(); }
@@ -4241,8 +4224,7 @@ function renderCtas(ready){
   $('joinCta').innerHTML = ready ? '' : me ? html : `<button class="btn gold" onclick="openAuth('signup')">가입 신청하기</button><a class="btn" href="?demo=1#today">먼저 체험해 보기</a>`;
   $('homeJoin').style.display = ready ? 'none' : '';
   $('homeDemo').style.display = (ready || me) ? 'none' : '';
-  $('letterDemo').style.display = (ready || me) ? 'none' : '';
-  $('mfDemo').style.display = (ready || me || !$('founderLetter').hidden) ? 'none' : '';
+  $('mfDemo').style.display = (ready || me || DEMO) ? 'none' : '';
 }
 
 /* ========== 화면 전환·모션 ========== */
@@ -4355,7 +4337,7 @@ $('modal').addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.
 // 시작
 if (DEMO) { document.body.classList.add('demo'); $('logoutBtn').textContent = '체험 끝내기'; if (DEMO === 'admin' && !location.hash) history.replaceState(null, '', location.pathname + location.search + '#admin'); }
 $('lockArt').innerHTML = pinTreeSVG();
-applyLetterSwitch(); renderAuthArea(); route();
+renderAuthArea(); route();
 if (sb) {
   sb.auth.getSession().then(({ data }) => {
     loadSession(data.session);
